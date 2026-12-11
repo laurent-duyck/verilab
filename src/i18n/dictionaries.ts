@@ -153,7 +153,7 @@ const fr = {
       toilet: 'Fenêtre toilette',
     },
   },
-  climate: { rooms: { garage: 'garage', attic: 'grenier' } },
+  climate: { rooms: { garage: 'garage', attic: 'grenier', living: 'salon' } },
   support: {
     title: 'Support',
     sections: {
@@ -590,7 +590,7 @@ const nl: Dictionary = {
       toilet: 'Raam toilet',
     },
   },
-  climate: { rooms: { garage: 'garage', attic: 'zolder' } },
+  climate: { rooms: { garage: 'garage', attic: 'zolder', living: 'woonkamer' } },
   support: {
     title: 'Support',
     sections: {

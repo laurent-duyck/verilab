@@ -7,7 +7,7 @@ export type ClimatePoint = { at: number; temperature: number; humidity: number }
 
 export type ClimateRoom = {
   /** Identifiant ; le nom affiché est dans les dictionnaires (climate.rooms). */
-  room: 'garage' | 'attic'
+  room: 'garage' | 'attic' | 'living'
   at: number
   temperature: number
   humidity: number
@@ -88,6 +88,16 @@ const grenierModel: Model = (h, n) => {
   }
 }
 
+// Salon : température intérieure assez stable autour de 21 °C, humidité ~45-50 %.
+// (La capture de l'Accueil montre le salon à 21,5 °C.)
+const livingModel: Model = (h, n) => {
+  const daily = Math.cos(((h - 15) / 24) * 2 * Math.PI)
+  return {
+    temperature: 21.2 + daily * 0.7 + n * 0.3,
+    humidity: 48 + (1 - daily) * 2 + n * 2,
+  }
+}
+
 /** Les 7 derniers jours (depuis minuit il y a 6 jours) jusqu'à maintenant. */
 export function createClimate(now = Date.now()): ClimateRoom[] {
   const start = new Date(now)
@@ -97,8 +107,10 @@ export function createClimate(now = Date.now()): ClimateRoom[] {
 
   const garage = { temperature: 16.9, humidity: 84 }
   const grenier = { temperature: 17.7, humidity: 86 }
+  const living = { temperature: 21.5, humidity: 48 }
   return [
     { room: 'garage', at: minutesAgo(43, now), ...garage, axis: [15, 22], series: buildSeries(from, now, garageModel, 7, garage) },
     { room: 'attic', at: minutesAgo(40, now), ...grenier, axis: [13, 24], series: buildSeries(from, now, grenierModel, 11, grenier) },
+    { room: 'living', at: minutesAgo(54, now), ...living, axis: [18, 24], series: buildSeries(from, now, livingModel, 13, living) },
   ]
 }
