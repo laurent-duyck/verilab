@@ -27,6 +27,9 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Mesure d'audience Umami : variable de dépôt (Settings > Secrets and variables > Actions > Variables).
+          # Si elle est absente, le site est publié sans mesure d'audience.
+          VITE_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
       # GitHub Pages n'a pas de réécriture SPA : 404.html sert l'app pour les liens directs.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3
