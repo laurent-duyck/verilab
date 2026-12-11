@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router'
-import { ArrowDownUp, Bell, ChevronDown, Info, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
+import { ArrowDownUp, Bell, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 import type { HomeTile } from '../store/seed'
 import { useDemo } from '../store/demoStore'
 import { useNow } from '../hooks/useNow'
@@ -47,7 +47,6 @@ export function Home() {
           <div key={tile}>{tiles[tile]}</div>
         ))}
       <RearrangeButton />
-      <VerifyInfoBanner />
       <div className="h-[1px]" />
     </>
   )
@@ -63,24 +62,6 @@ function RearrangeButton() {
       </span>
       <span className="text-[16px] text-ink">{t.rearrange.button}</span>
     </Link>
-  )
-}
-
-/**
- * Bandeau violet en bas de l'Accueil, d'après la capture : « Vérifier les
- * informations ». Inerte dans la démo, comme les autres éléments grisés.
- */
-function VerifyInfoBanner() {
-  const { t } = useI18n()
-  return (
-    <section aria-disabled="true" className="mx-[7px] mb-[7px] flex items-center gap-[12px] rounded-[7px] bg-[#7b4ba6] px-[16px] py-[14px] text-white shadow-card">
-      <Info size={22} strokeWidth={1.8} className="shrink-0" />
-      <div className="flex-1">
-        <p className="text-[16px] leading-[20px] font-medium">{t.home.verifyInfoTitle}</p>
-        <p className="mt-[1px] text-[14px] leading-[18px] opacity-90">{t.home.verifyInfoText}</p>
-      </div>
-      <ChevronDown size={22} strokeWidth={1.8} className="shrink-0" />
-    </section>
   )
 }
 
