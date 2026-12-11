@@ -141,17 +141,17 @@ function LocksCard({ now }: { now: number }) {
  * Pas d'en-tête standard de 44 px du composant Card : titre et texte sont
  * dans le même bloc, illustration à droite centrée verticalement.
  * Hauteur totale visée ~133 px (capture : 203 px physiques ≈ 133 px CSS) :
- * bordure 2×2 px + padding vertical 2×23 px + image 83 px = 133 px.
+ * padding vertical 2×25 px + image 83 px = 133 px (sans bordure).
  * L'image (359×314, ratio ~1,14) est affichée en 150×83 px avec
  * object-cover centré : recadrage ~1,8:1, sans déformation (testé : les
  * 4 logos Hue / Yale / Nuki / LIFX restent lisibles).
- * La carte garde la bordure rouge, le fond, l'ombre et les marges des
- * autres tuiles, sans chevron.
+ * La carte garde le fond, l'ombre et les marges des autres tuiles,
+ * sans bordure ni chevron.
  */
 function WorkWithVerisureCard() {
   const { t } = useI18n()
   return (
-    <section className="mx-[7px] mb-[7px] flex items-center gap-[12px] rounded-[7px] border-2 border-brand bg-card px-[20px] py-[23px] shadow-card">
+    <section className="mx-[7px] mb-[7px] flex items-center gap-[12px] rounded-[7px] bg-card px-[20px] py-[25px] shadow-card">
       <div className="flex-1">
         <h2 className="text-[14px] font-medium tracking-[0.01em] text-ink uppercase">{t.home.workWithVerisure}</h2>
         <p className="mt-[6px] text-[15px] leading-[20px] text-ink">{t.home.workWithVerisureText}</p>
