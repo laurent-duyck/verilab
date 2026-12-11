@@ -22,6 +22,7 @@ import { SuggestedRoutines } from './pages/SuggestedRoutines'
 import { ReminderDetail, Reminders } from './pages/Reminders'
 import { CreateRoutine, RoutineActions, RoutineAlarmAction, RoutineDraft, RoutineLockAction, RoutineExactTime, RoutineTimeTriggers, RoutineTriggers } from './pages/CreateRoutine'
 import { Legal } from './pages/Legal'
+import { WorksWithOnboarding } from './pages/WorksWithOnboarding'
 
 export const router = createBrowserRouter([
   { path: '/sos', element: <Sos /> },
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: 'plus/mentions-legales', element: <Legal /> },
       { path: 'plus/utilisateurs', element: <Users /> },
       { path: 'plus/fonctionnalites', element: <Features /> },
+      { path: 'plus/fonctionnalites/works-with-verisure', element: <WorksWithOnboarding /> },
       { path: 'plus/fonctionnalites/routines', element: <Routines /> },
       { path: 'plus/fonctionnalites/routines/suggerees', element: <SuggestedRoutines /> },
       {

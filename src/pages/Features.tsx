@@ -14,6 +14,7 @@ type ItemId = keyof Dictionary['features']['items']
 type TileId = keyof Dictionary['features']['activeTiles']
 
 const ROUTINES_PATH = '/plus/fonctionnalites/routines'
+const WORKS_WITH_PATH = '/plus/fonctionnalites/works-with-verisure'
 
 /**
  * `imageRight` : l'illustration est à droite du texte (2e carte, comme dans l'app).
@@ -23,13 +24,13 @@ const ROUTINES_PATH = '/plus/fonctionnalites/routines'
 const SLIDES: { id: SlideId; image: string; imageRight?: boolean; cover?: boolean; to?: string }[] = [
   { id: 'routines', image: routinesImage, to: ROUTINES_PATH },
   { id: 'smartButtons', image: smartImage, imageRight: true, cover: true },
-  { id: 'worksWith', image: worksImage },
+  { id: 'worksWith', image: worksImage, to: WORKS_WITH_PATH },
 ]
 
 const ITEMS: { id: ItemId; icon: ReactNode; to?: string }[] = [
   { id: 'routines', icon: <RoutinesIcon />, to: ROUTINES_PATH },
   { id: 'smartButtons', icon: <SmartButtonIcon /> },
-  { id: 'worksWith', icon: <WorksWithIcon /> },
+  { id: 'worksWith', icon: <WorksWithIcon />, to: WORKS_WITH_PATH },
 ]
 
 const TILE_ICON = { size: 22, strokeWidth: 1.6 }

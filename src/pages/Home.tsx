@@ -146,18 +146,19 @@ function LocksCard({ now }: { now: number }) {
  * object-cover centré : recadrage ~1,8:1, sans déformation (testé : les
  * 4 logos Hue / Yale / Nuki / LIFX restent lisibles).
  * La carte garde le fond, l'ombre et les marges des autres tuiles,
- * sans bordure ni chevron.
+ * sans bordure ni chevron. Toute la carte est cliquable : elle ouvre
+ * l'onboarding Works with Verisure.
  */
 function WorkWithVerisureCard() {
   const { t } = useI18n()
   return (
-    <section className="mx-[7px] mb-[7px] flex items-center gap-[12px] rounded-[7px] bg-card px-[20px] py-[25px] shadow-card">
+    <Link to="/plus/fonctionnalites/works-with-verisure" className="mx-[7px] mb-[7px] flex items-center gap-[12px] rounded-[7px] bg-card px-[20px] py-[25px] shadow-card active:opacity-80">
       <div className="flex-1">
         <h2 className="text-[14px] font-medium tracking-[0.01em] text-ink uppercase">{t.home.workWithVerisure}</h2>
         <p className="mt-[6px] text-[15px] leading-[20px] text-ink">{t.home.workWithVerisureText}</p>
       </div>
       <img src={worksImage} alt="" width={150} height={83} className="h-[83px] w-[150px] shrink-0 object-cover" />
-    </section>
+    </Link>
   )
 }
 
