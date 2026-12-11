@@ -14,7 +14,7 @@ export type EventType =
   | 'unlocked'
   | 'battery'
   | 'lock_failure'
-  /** Photo prise depuis l'écran Caméras ; `by` contient alors l'identifiant de la caméra. */
+  /** Photo prise depuis l’écran Caméras ; `by` contient alors l’identifiant de la caméra. */
   | 'photo'
 
 export type HistoryEvent = { id: string; type: EventType; at: number; by: string }
@@ -23,7 +23,7 @@ const TEST_USER = 'Thomas test'
 const SECOND_USER = 'Sophie Delvaux'
 const DAY = 24 * 60
 
-// Décalages en minutes avant l'ouverture de la démo, d'après la capture « Historique »
+// Décalages en minutes avant l’ouverture de la démo, d’après la capture « Historique »
 // (capture prise à 15:46 : 15:42 = 4 min, 14:47 = 59 min, etc.).
 const seedEvents: [EventType, number, string][] = [
   ['disarmed', 4, CURRENT_USER],
@@ -71,8 +71,8 @@ export type SensorId = 'bathroom' | 'living' | 'livingLeft' | 'slidingDoor' | 'h
 export type Sensor = { id: SensorId; serial: string; at: number }
 
 /**
- * Capteurs d'ouverture (noms traduits via doorsWindows.sensors, numéros de série fictifs).
- * `daysAgo` + heure fixe ; la baie vitrée porte le dernier changement, affiché sur la carte de l'Accueil.
+ * Capteurs d’ouverture (noms traduits via doorsWindows.sensors, numéros de série fictifs).
+ * `daysAgo` + heure fixe ; la baie vitrée porte le dernier changement, affiché sur la carte de l’Accueil.
  */
 export function createSensors(doorsWindowsAt: number, now = Date.now()): Sensor[] {
   const at = (daysAgo: number, hh: number, mm: number) => {
@@ -92,7 +92,7 @@ export function createSensors(doorsWindowsAt: number, now = Date.now()): Sensor[
 }
 
 export type UserRole = 'admin' | 'systemManager' | 'restricted' | 'minimal' | 'user' | 'noAccess'
-/** Rôles proposés à la création d'un utilisateur, dans l'ordre du menu. */
+/** Rôles proposés à la création d’un utilisateur, dans l’ordre du menu. */
 export const ASSIGNABLE_ROLES = ['admin', 'restricted', 'minimal', 'noAccess'] as const satisfies readonly UserRole[]
 export type ContactRole = 'emergencyContact' | 'alarmResponsible' | 'household' | 'hasKey'
 export type AccessItem = 'code' | 'tagGreen' | 'tagPink' | 'keyfob' | 'starkey'
@@ -110,7 +110,7 @@ export type SystemUser = {
   email?: string | null
 }
 
-/** Utilisateurs du système (écran Plus › Compte et utilisateurs), d'après la capture, noms fictifs. */
+/** Utilisateurs du système (écran Plus › Compte et utilisateurs), d’après la capture, noms fictifs. */
 export const SYSTEM_USERS: SystemUser[] = [
   {
     name: SECOND_USER,
@@ -147,7 +147,7 @@ export const EMERGENCY_CONTACTS_COUNT = 6
 /** Routines suggérées (Plus › Fonctionnalités › Routines) ; textes dans les dictionnaires (routines.suggestions). */
 export const SUGGESTED_ROUTINES = ['goodNight', 'goodMorning'] as const
 
-/** Tuiles de l'Accueil, dans l'ordre par défaut (réarrangeables via « Réarranger »). */
-export const HOME_TILES = ['locks', 'automation', 'fire', 'guardian', 'doorsWindows', 'climate'] as const
+/** Tuiles de l’Accueil, dans l’ordre par défaut (réarrangeables via « Réarranger »). */
+export const HOME_TILES = ['workWithVerisure', 'locks', 'fire', 'climate', 'guardian', 'doorsWindows'] as const
 export type HomeTile = (typeof HOME_TILES)[number]
 export type HomeLayout = { order: HomeTile[]; hidden: HomeTile[] }
