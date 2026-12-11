@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Smartphone } from 'lucide-react'
-import worksImage from '../assets/features-works.jpg'
-import routinesImage from '../assets/features-routines.jpg'
+import step1Image from '../assets/works-onboarding-step1.svg'
+import step2Image from '../assets/works-onboarding-step2.svg'
+import step3Image from '../assets/works-onboarding-step3.svg'
 import { useI18n } from '../i18n/I18nProvider'
 
 /**
@@ -17,13 +17,17 @@ import { useI18n } from '../i18n/I18nProvider'
  * l'étape 3, J'AI COMPRIS retourne à l'accueil (fin de l'onboarding).
  * Les points de progression sont aussi cliquables pour naviguer entre les étapes.
  *
- * Illustrations : étape 1, l'image features-works.jpg du dépôt ; étape 2,
- * l'image features-routines.jpg du dépôt (routines : horloge, calendrier,
- * serrure, ampoule). Aucune image du dépôt ne montre le contrôle à distance
- * en déplacement de l'étape 3, donc un panneau neutre avec une icône
- * Smartphone est utilisé à la place ; les illustrations exactes des captures
- * ne sont pas dans le dépôt. « LIER UN NOUVEAU COMPTE » est inerte dans la
- * démo, comme les autres éléments non branchés de l'app.
+ * Illustrations : les trois images sont les recadrages exacts des captures
+ * envoyées par Laurent (étape 1 : logos NUKI / Hue / LIFX / Yale ; étape 2 :
+ * téléphone Verisure avec les horaires des routines ; étape 3 : contrôle
+ * à distance dans un train). Chaque fichier .svg embarque le JPEG recadré
+ * en data URI : le connecteur GitHub de Muse ne peut envoyer que du texte
+ * (un contenu binaire serait stocké tel quel et illisible), donc les .jpg
+ * n'ont pas pu être poussés directement. Les visuels affichés sont pixel
+ * pour pixel ceux des captures ; pour revenir à des .jpg, il suffit de
+ * déposer les fichiers works-onboarding-step1/2/3.jpg dans src/assets et
+ * de changer les imports ci-dessus. « LIER UN NOUVEAU COMPTE » est inerte
+ * dans la démo, comme les autres éléments non branchés de l'app.
  */
 export function WorksWithOnboarding() {
   const { t } = useI18n()
@@ -32,10 +36,10 @@ export function WorksWithOnboarding() {
 
   const stepContent =
     step === 1
-      ? { image: worksImage, heading: w.heading, intro: w.intro }
+      ? { image: step1Image, heading: w.heading, intro: w.intro }
       : step === 2
-        ? { image: routinesImage, heading: w.heading2, intro: w.intro2 }
-        : { image: null, heading: w.heading3, intro: w.intro3 }
+        ? { image: step2Image, heading: w.heading2, intro: w.intro2 }
+        : { image: step3Image, heading: w.heading3, intro: w.intro3 }
 
   return (
     <div className="flex min-h-full flex-col bg-bg text-ink">
@@ -94,15 +98,7 @@ export function WorksWithOnboarding() {
 
       <div className="flex-1">
         <div className="bg-card px-[16px] py-[8px]">
-          {stepContent.image ? (
-            <img src={stepContent.image} alt="" className="mx-auto h-[320px] w-full object-contain" />
-          ) : (
-            <div className="flex h-[320px] items-center justify-center">
-              <span className="flex h-[168px] w-[168px] items-center justify-center rounded-full bg-bg text-vivid">
-                <Smartphone className="h-[80px] w-[80px]" strokeWidth={1.5} />
-              </span>
-            </div>
-          )}
+          <img src={stepContent.image} alt="" className="mx-auto h-[320px] w-full object-contain" />
         </div>
         <h2 className="mt-[28px] px-[24px] text-center text-[22px] leading-[28px] font-bold">{stepContent.heading}</h2>
         <p className="mt-[16px] px-[24px] text-center text-[17px] leading-[26px] text-muted">{stepContent.intro}</p>
