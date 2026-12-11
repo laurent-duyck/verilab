@@ -59,16 +59,6 @@ const fr = {
     stepOf: (step: number) => `Étape ${step} sur 3`,
     pending: 'Les étapes suivantes seront ajoutées ici dès que leurs captures seront disponibles.',
   },
-  worksWithOnboarding: {
-    title: 'Work with Verisure',
-    onboarding: 'Onboarding',
-    next: 'VOLGENDE',
-    heading: 'Wat is Works with Verisure?',
-    intro: 'Verbind en bedien toestellen van andere merken, zoals lampen, stopcontacten en slimme sloten, met uw alarmsysteem. Koppel de ondersteunde merken en gebruik uw favoriete toestellen in automatiseringsroutines of bedien ze op afstand vanuit de app.',
-    linkAccount: 'EEN NIEUW ACCOUNT KOPPELEN',
-    stepOf: (step: number) => `Stap ${step} van 3`,
-    pending: 'De volgende stappen worden hier toegevoegd zodra hun screenshots beschikbaar zijn.',
-  },
   doorName: "porte d'entrée",
   overlays: {
     selectMode: "Sélectionnez un mode d'activation",
@@ -504,6 +494,16 @@ const nl: Dictionary = {
     climate: 'Klimaat',
     highest: 'DE HOOGSTE',
     lowest: 'DE LAAGSTE',
+  },
+  worksWithOnboarding: {
+    title: 'Work with Verisure',
+    onboarding: 'Onboarding',
+    next: 'VOLGENDE',
+    heading: 'Wat is Works with Verisure?',
+    intro: 'Verbind en bedien toestellen van andere merken, zoals lampen, stopcontacten en slimme sloten, met uw alarmsysteem. Koppel de ondersteunde merken en gebruik uw favoriete toestellen in automatiseringsroutines of bedien ze op afstand vanuit de app.',
+    linkAccount: 'EEN NIEUW ACCOUNT KOPPELEN',
+    stepOf: (step: number) => `Stap ${step} van 3`,
+    pending: 'De volgende stappen worden hier toegevoegd zodra hun screenshots beschikbaar zijn.',
   },
   doorName: 'voordeur',
   overlays: {
