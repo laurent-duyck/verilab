@@ -11,8 +11,10 @@ import { DesktopGate } from './components/DesktopGate'
 import { DemoWatermark, DemoWelcome } from './components/DemoMarks'
 import { DemoProvider } from './store/demoStore'
 import { I18nProvider } from './i18n/I18nProvider'
+import { initAnalytics } from './lib/analytics'
 
 registerSW({ immediate: true })
+initAnalytics()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
