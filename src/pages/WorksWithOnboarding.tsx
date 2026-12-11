@@ -4,19 +4,19 @@ import worksImage from '../assets/features-works.jpg'
 import { useI18n } from '../i18n/I18nProvider'
 
 /**
- * Works with Verisure — Onboarding, d'apres la capture de l'app d'origine.
- * Etape 1 sur 3, exacte : en-tete claire (ANNULER / Works with Verisure /
+ * Works with Verisure — Onboarding, d'après la capture de l'app d'origine.
+ * Étape 1 sur 3, exacte : en-tête claire (ANNULER / Works with Verisure /
  * Onboarding / SUIVANT), points de progression, illustration sur fond blanc,
  * titre, texte et bouton rouge « LIER UN NOUVEAU COMPTE ».
  * La page est sous AppShell : la barre de navigation du bas est celle de
  * l'app, et la route /plus/... rend l'onglet Plus actif, comme sur la capture.
  *
- * Etapes 2 et 3 : leur contenu n'a pas ete fourni (aucune capture), donc
- * rien n'est invente. SUIVANT avance seulement l'indicateur d'etape et
- * affiche un message indiquant que les etapes suivantes seront ajoutees
- * quand leurs captures seront disponibles ; on peut revenir a l'etape 1
+ * Étapes 2 et 3 : leur contenu n'a pas été fourni (aucune capture), donc
+ * rien n'est inventé. SUIVANT avance seulement l'indicateur d'étape et
+ * affiche un message indiquant que les étapes suivantes seront ajoutées
+ * quand leurs captures seront disponibles ; on peut revenir à l'étape 1
  * en touchant le premier point. « LIER UN NOUVEAU COMPTE » est inerte
- * dans la demo, comme les autres elements non branches de l'app.
+ * dans la démo, comme les autres éléments non branchés de l'app.
  */
 export function WorksWithOnboarding() {
   const { t } = useI18n()
