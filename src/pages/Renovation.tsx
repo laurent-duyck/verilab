@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   Calendar,
   Camera,
@@ -73,10 +73,16 @@ import { DoorIcon } from '../components/icons/Shields'
  * « SUIVANT » (étape 5) ouvre la modale « N'oubliez pas » ; son
  * « J'AI COMPRIS », activé une fois la case cochée, ferme la modale
  * et mène à l'étape 6, dont RETOUR revient à l'étape 5. Le clic sur
- * un composant de l'étape 6 (chevron rouge) et son « SUIVANT » sont
- * inertes, faute de captures des instructions de démontage et de
- * l'écran suivant. Aucun composant n'est réellement désactivé. La date et la sélection restent en
- * état local du guide, sans effet sur le store ni sur l'alarme ; le
+ * un composant de l'étape 6 (chevron rouge) est inerte, faute de
+ * capture des instructions de démontage. « SUIVANT » (étape 6)
+ * active le mode rénovation dans le store démo (composants cochés
+ * à l'étape 4, date de fin de l'étape 3) et retourne à l'Accueil,
+ * où une bannière d'alerte jaune fixe, juste au-dessus de la barre
+ * de navigation, affiche le nombre de composants désactivés :
+ * interprétation à confirmer, l'action exacte de ce SUIVANT
+ * n'ayant pas été précisée. Aucun composant n'est retiré des
+ * autres pages. La date et la sélection restent en
+ * état local du guide jusqu'à cette activation ; le
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
@@ -93,7 +99,8 @@ import { DoorIcon } from '../components/icons/Shields'
 export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
-  const { sensors, sensorNames } = useDemo()
+  const { sensors, sensorNames, activateRenovation } = useDemo()
+  const navigate = useNavigate()
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
@@ -404,6 +411,19 @@ export function Renovation() {
       ) : (
         <button
           type="button"
+          onClick={() => {
+            // Fin du guide : active le mode rénovation dans le store
+            // démo (composants cochés à l'étape 4, date de fin de
+            // l'étape 3) et retourne à l'Accueil, où la bannière
+            // d'alerte jaune fixe s'affiche. Interprétation à
+            // confirmer : Laurent n'a pas précisé l'action exacte
+            // de ce SUIVANT.
+            activateRenovation({
+              componentIds: selected,
+              endDate: endDate ? endDate.toISOString() : '',
+            })
+            navigate('/')
+          }}
           className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
         >
           {r.next}
