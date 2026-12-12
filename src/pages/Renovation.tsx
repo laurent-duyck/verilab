@@ -45,15 +45,23 @@ import { DoorIcon } from '../components/icons/Shields'
  * modale « Identification » (biométrie ou mot de passe) par-dessus
  * l'étape 4 assombrie ; « ENTREZ LE MOT DE PASSE » ouvre la modale
  * mot de passe, dont ANNULER revient à la modale Identification.
+ * Étape 5 « Prêt à démonter » : pas de RETOUR, barre de progression
+ * (segment rouge d'environ 71 %), titre « Désactivation terminée avec
+ * succès », texte sur les alarmes, encadré « Attention » avec son
+ * nouveau texte (bruit lors de la désactivation) et bouton rouge
+ * « SUIVANT » en bas.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
  * DÉMARRER mène à l'étape 2, CONTINUER à l'étape 3, RETOUR revient à
  * l'étape précédente. « SUIVANT » (étape 3, date choisie) mène à
- * l'étape 4. « UTILISER LA BIOMÉTRIE » et « CONTINUER » (modale mot
- * de passe, activé dès qu'un caractère est saisi) sont inertes dans
- * la démo, faute de captures des écrans suivants : aucun composant
- * n'est réellement désactivé. La date et la sélection restent en
+ * l'étape 4. « UTILISER LA BIOMÉTRIE » (modale Identification) et
+ * « CONTINUER » (modale mot de passe, activé dès qu'un caractère est
+ * saisi) mènent à l'étape 5 : l'écran de saisie du code de
+ * vérification n'existe pas encore dans Verilab, faute de capture, et
+ * aucun code ni mot de passe attendu n'est vérifié dans la démo.
+ * « SUIVANT » (étape 5) est inerte, faute de capture de l'étape
+ * suivante. Aucun composant n'est réellement désactivé. La date et la sélection restent en
  * état local du guide, sans effet sur le store ni sur l'alarme ; le
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
@@ -72,7 +80,7 @@ export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
   const { sensors, sensorNames } = useDemo()
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
@@ -117,7 +125,7 @@ export function Renovation() {
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {step > 1 ? (
+          {step > 1 && step < 5 ? (
             <button
               type="button"
               onClick={() => setStep(step === 4 ? 3 : step === 3 ? 2 : 1)}
@@ -140,7 +148,13 @@ export function Renovation() {
           <div className="h-[3px] bg-line">
             <div
               className={`h-full bg-vivid ${
-                step === 2 ? 'w-[10%]' : step === 3 ? 'w-[43%]' : 'w-[57%]'
+                step === 2
+                  ? 'w-[10%]'
+                  : step === 3
+                    ? 'w-[43%]'
+                    : step === 4
+                      ? 'w-[57%]'
+                      : 'w-[71%]'
               }`}
             />
           </div>
@@ -154,7 +168,9 @@ export function Renovation() {
             ? r.infoTitle
             : step === 3
               ? r.endDateTitle
-              : r.selectTitle}
+              : step === 4
+                ? r.selectTitle
+                : r.readyTitle}
       </p>
 
       {step === 1 ? (
@@ -202,7 +218,7 @@ export function Renovation() {
             <Calendar size={20} strokeWidth={1.7} className="shrink-0 text-muted" />
           </button>
         </div>
-      ) : (
+      ) : step === 4 ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
             {r.selectIntro}
@@ -247,6 +263,24 @@ export function Renovation() {
             })}
           </ul>
         </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <h2 className="mt-[48px] px-[24px] text-center text-[20px] leading-[26px] font-medium">
+            {r.doneTitle}
+          </h2>
+
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">{r.doneText}</p>
+
+          <div className="mx-[16px] mt-[36px] border-l-[3px] border-vivid bg-card px-[16px] py-[14px] shadow-card">
+            <p className="flex items-center gap-[8px] text-[16px] font-medium">
+              <Info size={20} strokeWidth={1.7} />
+              {r.attentionTitle}
+            </p>
+            <p className="mt-[8px] text-[15px] leading-[21px] text-muted">
+              {r.attentionNoiseText}
+            </p>
+          </div>
+        </div>
       )}
 
       {step < 3 && (
@@ -287,7 +321,7 @@ export function Renovation() {
         >
           {r.next}
         </button>
-      ) : (
+      ) : step === 4 ? (
         <button
           type="button"
           disabled={selected.length === 0}
@@ -299,12 +333,23 @@ export function Renovation() {
         >
           {r.disableLabel}
         </button>
+      ) : (
+        <button
+          type="button"
+          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+        >
+          {r.next}
+        </button>
       )}
 
       {modal === 'identification' && (
         <IdentificationModal
           onClose={() => setModal('none')}
           onEnterPassword={() => setModal('password')}
+          onUseBiometrics={() => {
+            setModal('none')
+            setStep(5)
+          }}
         />
       )}
 
@@ -312,6 +357,10 @@ export function Renovation() {
         <PasswordModal
           onClose={() => setModal('none')}
           onCancel={() => setModal('identification')}
+          onContinue={() => {
+            setModal('none')
+            setStep(5)
+          }}
         />
       )}
 
@@ -475,7 +524,8 @@ function EndDateCalendar({
  * la capture de Laurent, en mode clair : panneau centré par-dessus
  * l'étape 4 assombrie, icônes reconnaissance faciale et empreinte
  * digitale, texte biométrie, bouton rouge « UTILISER LA BIOMÉTRIE »
- * (inerte dans la démo, faute de capture de son écran), bouton bordé
+ * (mène à l'étape 5 : l'écran de saisie du code de vérification
+ * n'existe pas encore dans Verilab, faute de capture), bouton bordé
  * « ENTREZ LE MOT DE PASSE » et pied « ANNULER ». ANNULER ou un clic
  * sur le fond assombri ferme la modale et revient à l'étape 4,
  * sélection et date conservées.
@@ -483,9 +533,11 @@ function EndDateCalendar({
 function IdentificationModal({
   onClose,
   onEnterPassword,
+  onUseBiometrics,
 }: {
   onClose: () => void
   onEnterPassword: () => void
+  onUseBiometrics: () => void
 }) {
   const { t } = useI18n()
   const r = t.renovation
@@ -518,6 +570,7 @@ function IdentificationModal({
         <div className="flex flex-col gap-[14px] px-[24px] pt-[28px] pb-[28px]">
           <button
             type="button"
+            onClick={onUseBiometrics}
             className="flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
           >
             {r.useBiometrics}
@@ -550,17 +603,21 @@ function IdentificationModal({
  * en deux moitiés ANNULER / CONTINUER. ANNULER revient à la modale
  * Identification ; un clic sur le fond assombri ferme les modales et
  * revient à l'étape 4. CONTINUER est désactivé tant que le champ est
- * vide, activé dès qu'un caractère est saisi, mais inerte au clic
- * dans la démo, faute de capture de l'écran suivant. Le mot de passe
+ * vide, activé dès qu'un caractère est saisi, et mène à l'étape 5 :
+ * l'écran de saisie du code de vérification n'existe pas encore dans
+ * Verilab, faute de capture, et aucun mot de passe attendu n'est
+ * vérifié dans la démo. Le mot de passe
  * tapé reste en état local éphémère de cette modale : jamais stocké,
  * jamais envoyé, effacé à la fermeture (démontage du composant).
  */
 function PasswordModal({
   onClose,
   onCancel,
+  onContinue,
 }: {
   onClose: () => void
   onCancel: () => void
+  onContinue: () => void
 }) {
   const { t } = useI18n()
   const r = t.renovation
@@ -621,6 +678,7 @@ function PasswordModal({
           <button
             type="button"
             disabled={password.length === 0}
+            onClick={onContinue}
             aria-disabled={password.length === 0}
             className={`border-l border-line py-[20px] text-center text-[16px] font-medium tracking-[0.06em] ${
               password.length > 0 ? 'text-vivid active:opacity-70' : 'text-muted'
