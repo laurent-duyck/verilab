@@ -99,8 +99,18 @@ import { DoorIcon } from '../components/icons/Shields'
  * mène à l'étape 4 avec TOUS les composants de Verilab affichés,
  * ceux déjà désactivés du mode actif cochés, et le parcours existant
  * (identification, étapes 5 et 6) met à jour le mode actif avec la
- * sélection résultante ; « ACTIVER LE COMPOSANT » est inerte, faute
- * de capture de son écran.
+ * sélection résultante ; « ACTIVER LE COMPOSANT » mène à l'écran
+ * « Sélectionnez le composant » à activer : RETOUR, barre de
+ * progression (segment rouge d'environ 10 %), texte « Choisissez
+ * les appareils que vous souhaitez activer. », section
+ * « Composants déjà désactivés » listant les seuls composants
+ * désactivés du mode actif, sélection unique par boutons radio
+ * (anneau rouge avec point central quand sélectionné, la capture
+ * montrant un radio blanc rempli sur fond sombre) et bouton
+ * « ACTIVER LE COMPOSANT » désactivé tant qu'aucun composant
+ * n'est sélectionné, puis rouge plein mais inerte, faute de
+ * capture de l'écran suivant : aucun composant n'est réellement
+ * réactivé dans le store.
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
@@ -120,7 +130,7 @@ export function Renovation() {
   const { sensors, sensorNames, renovation, activateRenovation } = useDemo()
   const navigate = useNavigate()
   // Écran de gestion si le mode rénovation est déjà actif à l'ouverture.
-  const [screen, setScreen] = useState<'manage' | 'guide'>(
+  const [screen, setScreen] = useState<'manage' | 'guide' | 'activate'>(
     renovation ? 'manage' : 'guide',
   )
   // Parcours lancé depuis l'écran de gestion, pour les retours.
@@ -136,6 +146,8 @@ export function Renovation() {
   const [modal, setModal] = useState<'none' | 'identification' | 'password'>('none')
   const [reminderOpen, setReminderOpen] = useState(false)
   const [reminderChecked, setReminderChecked] = useState(false)
+  // Écran d'activation : sélection unique, aucun présélectionné.
+  const [activateSelected, setActivateSelected] = useState<string | null>(null)
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
@@ -163,6 +175,11 @@ export function Renovation() {
     selected.includes(component.id),
   )
 
+  // Écran d'activation : seuls les composants désactivés du mode actif.
+  const disabledComponents = components.filter((component) =>
+    (renovation?.componentIds ?? []).includes(component.id),
+  )
+
   const toggleComponent = (id: string) =>
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -186,11 +203,13 @@ export function Renovation() {
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {screen === 'guide' && step > 1 && step !== 5 ? (
+          {screen === 'activate' || (screen === 'guide' && step > 1 && step !== 5) ? (
             <button
               type="button"
               onClick={() => {
-                if (
+                if (screen === 'activate') {
+                  openManage()
+                } else if (
                   (manageFlow === 'instructions' && step === 6) ||
                   (manageFlow === 'changeDate' && step === 3) ||
                   (manageFlow === 'disableAnother' && step === 4)
@@ -215,11 +234,11 @@ export function Renovation() {
             {t.common.close}
           </Link>
         </div>
-        {screen === 'guide' && step > 1 && (
+        {(screen === 'activate' || (screen === 'guide' && step > 1)) && (
           <div className="h-[3px] bg-line">
             <div
               className={`h-full bg-vivid ${
-                step === 2
+                screen === 'activate' || step === 2
                   ? 'w-[10%]'
                   : step === 3
                     ? 'w-[43%]'
@@ -235,18 +254,72 @@ export function Renovation() {
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {screen === 'manage' || step === 1
-          ? r.subtitle
-          : step === 2
-            ? r.infoTitle
-            : step === 3
-              ? r.endDateTitle
-              : step === 4
-                ? r.selectTitle
-                : r.readyTitle}
+        {screen === 'activate'
+          ? r.selectTitle
+          : screen === 'manage' || step === 1
+            ? r.subtitle
+            : step === 2
+              ? r.infoTitle
+              : step === 3
+                ? r.endDateTitle
+                : step === 4
+                  ? r.selectTitle
+                  : r.readyTitle}
       </p>
 
-      {screen === 'manage' ? (
+      {screen === 'activate' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
+            {r.activateIntro}
+          </p>
+
+          <p className="mt-[28px] px-[24px] text-[17px] leading-[26px] font-medium">
+            {r.alreadyDisabledTitle}
+          </p>
+
+          <ul className="mt-[12px]">
+            {disabledComponents.map((component) => {
+              const isSelected = activateSelected === component.id
+              return (
+                <li key={component.id} className="border-b border-line">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => setActivateSelected(component.id)}
+                    className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
+                  >
+                    <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
+                      {component.kind === 'camera' ? (
+                        <Camera size={34} strokeWidth={1.4} />
+                      ) : (
+                        <DoorIcon className="h-[40px] w-[32px]" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[17px] leading-[22px] font-medium">
+                        {component.name}
+                      </span>
+                      <span className="mt-[2px] block text-[15px] leading-[20px] text-muted">
+                        {component.serial} - {component.type}
+                      </span>
+                    </span>
+                    <span
+                      className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full border-2 ${
+                        isSelected ? 'border-vivid' : 'border-muted'
+                      }`}
+                    >
+                      {isSelected && (
+                        <span className="h-[14px] w-[14px] rounded-full bg-vivid" />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : screen === 'manage' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <img src={renovationImage} alt="" className="w-full shrink-0 object-contain" />
 
@@ -455,13 +528,30 @@ export function Renovation() {
           </button>
           <button
             type="button"
-            // Inerte pour le moment, faute de capture de l'écran de
-            // réactivation : aucun écran ni fin de mode inventés.
+            onClick={() => {
+              // Écran de sélection du composant à activer, aucun
+              // composant présélectionné à l'arrivée.
+              setActivateSelected(null)
+              setScreen('activate')
+            }}
             className="mt-[14px] flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
           >
             {r.activateComponent}
           </button>
         </div>
+      ) : screen === 'activate' ? (
+        <button
+          type="button"
+          disabled={!activateSelected}
+          aria-disabled={!activateSelected}
+          // Inerte pour le moment, faute de capture de l'écran
+          // suivant : aucun composant réellement réactivé.
+          className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
+            activateSelected ? 'active:opacity-80' : 'opacity-40'
+          }`}
+        >
+          {r.activateComponent}
+        </button>
       ) : step === 1 ? (
         <button
           type="button"

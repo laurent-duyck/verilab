@@ -234,6 +234,8 @@ const fr = {
     changeEndDate: 'CHANGER DATE DE FIN',
     disableAnotherComponent: 'DÉSACTIVER UN AUTRE COMPOSANT',
     activateComponent: 'ACTIVER LE COMPOSANT',
+    activateIntro: 'Choisissez les appareils que vous souhaitez activer.',
+    alreadyDisabledTitle: 'Composants déjà désactivés',
   },
   more: {
     tiles: {
@@ -733,6 +735,8 @@ const nl: Dictionary = {
     changeEndDate: 'EINDDATUM WIJZIGEN',
     disableAnotherComponent: 'NOG EEN COMPONENT UITSCHAKELEN',
     activateComponent: 'COMPONENT ACTIVEREN',
+    activateIntro: 'Kies de toestellen die u wilt activeren.',
+    alreadyDisabledTitle: 'Reeds uitgeschakelde componenten',
   },
   more: {
     tiles: {
