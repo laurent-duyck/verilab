@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { ArrowDownUp, Bell, ChevronDown, Info, LockKeyhole, LockKeyholeOpen } from 'lucide-react'
 import type { HomeTile } from '../store/seed'
 import { useDemo } from '../store/demoStore'
@@ -263,12 +263,14 @@ function ClimateCard({ now }: { now: number }) {
  * l'app d'origine : jaune, arrondie, fixe juste au-dessus de la
  * barre de navigation du bas, visible même en faisant défiler
  * l'Accueil. Le nombre d'alertes est le nombre de composants
- * désactivés sélectionnés dans le guide. Le clic est inerte pour
- * le moment, faute de capture de l'état déplié.
+ * désactivés sélectionnés dans le guide. Le clic ouvre l'écran
+ * « Mode Rénovation actif » (date de fin, composants désactivés
+ * et trois choix revenant aux écrans du guide).
  */
 function RenovationAlertBanner() {
   const { renovation } = useDemo()
   const { t } = useI18n()
+  const navigate = useNavigate()
   if (!renovation || renovation.componentIds.length === 0) return null
   const count = renovation.componentIds.length
   const title =
@@ -279,8 +281,8 @@ function RenovationAlertBanner() {
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom)+8px)] z-20 mx-auto max-w-[600px] px-[18px]">
       <button
         type="button"
-        aria-disabled="true"
-        className="pointer-events-auto flex w-full items-center gap-[14px] rounded-[12px] bg-[#ffc400] px-[18px] py-[14px] text-left text-ink shadow-card"
+        onClick={() => navigate('/mode-renovation-actif')}
+        className="pointer-events-auto flex w-full items-center gap-[14px] rounded-[12px] bg-[#ffc400] px-[18px] py-[14px] text-left text-ink shadow-card active:opacity-80"
       >
         <Info size={26} strokeWidth={1.7} className="shrink-0" />
         <span className="flex-1">
