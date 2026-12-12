@@ -205,6 +205,11 @@ const fr = {
     endDateIntro: 'Définissez la date de fin de rénovation prévue. En temps voulu, un rappel vous sera envoyé pour réinstaller et réactiver la surveillance sur tout appareil qui a été désactivé. Vous pourrez ajuster cette date.',
     chooseDate: 'Choisissez une date',
     next: 'SUIVANT',
+    selectTitle: 'Sélectionnez le composant',
+    selectIntro: 'Choisissez les composants que vous souhaitez désactiver.',
+    disableLabel: 'DESACTIVER',
+    cameraType: 'Caméra',
+    sensorType: "Capteur d'ouverture",
   },
   more: {
     tiles: {
@@ -675,6 +680,11 @@ const nl: Dictionary = {
     endDateIntro: 'Stel de geplande einddatum van de renovatie in. Te zijner tijd ontvangt u een herinnering om de bewaking opnieuw te installeren en te activeren op elk apparaat dat werd uitgeschakeld. U kunt deze datum aanpassen.',
     chooseDate: 'Kies een datum',
     next: 'VOLGENDE',
+    selectTitle: 'Selecteer het component',
+    selectIntro: 'Kies de componenten die u wilt uitschakelen.',
+    disableLabel: 'UITSCHAKELEN',
+    cameraType: 'Camera',
+    sensorType: 'Openingsmelder',
   },
   more: {
     tiles: {
