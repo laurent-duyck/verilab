@@ -16,7 +16,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
     id: 'diy',
     cards: [
       { id: 'batteries', icon: <BatteryCycleIcon /> },
-      { id: 'renovate', icon: <PaintbrushVertical {...ICON} /> },
+      { id: 'renovate', icon: <PaintbrushVertical {...ICON} />, to: '/support/renovation' },
     ],
   },
   {
@@ -43,7 +43,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
 ]
 
 /**
- * Écran Support : rangées de cartes défilant horizontalement. « Utilisateurs » et « Guides vidéo » ouvrent un écran ;
+ * Écran Support : rangées de cartes défilant horizontalement. « Rénover », « Utilisateurs » et « Guides vidéo » ouvrent un écran ;
  * les autres sont inertes.
  * Contrairement à l'original, les textes ne sont jamais tronqués : les cartes d'une rangée s'agrandissent ensemble.
  */

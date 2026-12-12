@@ -11,6 +11,7 @@ import { SosTimer } from './pages/SosTimer'
 import { DoorsWindows } from './pages/DoorsWindows'
 import { Climate } from './pages/Climate'
 import { Support } from './pages/Support'
+import { Renovation } from './pages/Renovation'
 import { VideoGuides } from './pages/VideoGuides'
 import { More } from './pages/More'
 import { Users } from './pages/Users'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
   { path: '/cameras/:id', element: <CameraView /> },
   { path: '/sos-timer', element: <SosTimer /> },
   { path: '/plus/utilisateurs/ajouter', element: <AddUser /> },
+  { path: '/support/renovation', element: <Renovation /> },
   {
     element: <AppShell />,
     children: [
