@@ -33,7 +33,7 @@ type Action =
   | { type: 'SET_HOME_LAYOUT'; layout: HomeLayout }
   | { type: 'RENAME_SENSOR'; id: SensorId; name: string }
   | { type: 'TAKE_PHOTO'; camera: CameraId; at: number }
-  | { type: 'ACTIVATE_RENOVATION'; renovation: RenovationMode }
+  | { type: 'ACTIVATE_RENOVATION'; renovation: RenovationMode | null }
 
 const PENDING_MS = 1500
 
@@ -97,8 +97,12 @@ type DemoContext = State & {
   setHomeLayout: (layout: HomeLayout) => void
   /** En mémoire seulement, comme les utilisateurs. */
   renameSensor: (id: SensorId, name: string) => void
-  /** Active le mode rénovation (fin du guide Support). En mémoire seulement. */
-  activateRenovation: (renovation: RenovationMode) => void
+  /**
+   * Active ou met à jour le mode rénovation (guide Support), ou le
+   * termine avec null quand le dernier composant est réactivé.
+   * En mémoire seulement.
+   */
+  activateRenovation: (renovation: RenovationMode | null) => void
 }
 
 const Ctx = createContext<DemoContext | null>(null)
@@ -131,7 +135,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       toggleRoutine: (id: string) => dispatch({ type: 'TOGGLE_ROUTINE', id }),
       setHomeLayout: (layout: HomeLayout) => dispatch({ type: 'SET_HOME_LAYOUT', layout }),
       renameSensor: (id: SensorId, name: string) => dispatch({ type: 'RENAME_SENSOR', id, name }),
-      activateRenovation: (renovation: RenovationMode) => dispatch({ type: 'ACTIVATE_RENOVATION', renovation }),
+      activateRenovation: (renovation: RenovationMode | null) => dispatch({ type: 'ACTIVATE_RENOVATION', renovation }),
     }),
     [],
   )
