@@ -186,6 +186,14 @@ const fr = {
       videos: ['Guides vidéo', "Optimisez l'utilisation de votre système grâce à nos vidéos."],
     } satisfies Record<string, [string, string]>,
   },
+  renovation: {
+    title: 'Renovation',
+    subtitle: 'Move Renovation',
+    intro: 'Ce guide vous aidera à désactiver le composant et comprend des instructions et des vidéos détaillées.',
+    attentionTitle: 'Attention',
+    attentionText: 'Attention : si vous effectuez une rénovation majeure, merci de contacter notre service client.',
+    start: 'DÉMARRER',
+  },
   more: {
     tiles: {
       webshop: 'Webshop',
@@ -635,6 +643,14 @@ const nl: Dictionary = {
       chat: ['Live chat', 'Chat met een van onze consulenten.'],
       videos: ['Videogidsen', 'Haal het beste uit uw systeem met onze video’s.'],
     },
+  },
+  renovation: {
+    title: 'Renovatie',
+    subtitle: 'Move Renovation',
+    intro: "Deze gids helpt u het component uit te schakelen en bevat gedetailleerde instructies en video's.",
+    attentionTitle: 'Let op',
+    attentionText: 'Let op: als u een grote renovatie uitvoert, neem dan contact op met onze klantendienst.',
+    start: 'STARTEN',
   },
   more: {
     tiles: {
