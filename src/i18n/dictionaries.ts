@@ -221,6 +221,10 @@ const fr = {
     doneTitle: 'Désactivation terminée avec succès',
     doneText: 'Les alarmes et les erreurs ne sont détectées ni signalées à la centrale d\'alarme tant que les composants ne sont pas réactivés.',
     attentionNoiseText: 'Votre système peut faire du bruit lors de la désactivation. Il n\'y a rien à craindre, tant que vous suivez les instructions.',
+    reminderTitle: "N'oubliez pas",
+    reminderText: 'Une fois les travaux de rénovation terminés, reportez-vous au guide pour installer et réactiver les appareils afin de rétablir la surveillance.',
+    reminderCheckbox: 'Terminez la désactivation des composants',
+    understood: "J'AI COMPRIS",
   },
   more: {
     tiles: {
@@ -707,6 +711,10 @@ const nl: Dictionary = {
     doneTitle: 'Uitschakeling succesvol voltooid',
     doneText: 'Alarmen en fouten worden niet gedetecteerd of gemeld aan de alarmcentrale zolang de componenten niet opnieuw zijn geactiveerd.',
     attentionNoiseText: 'Uw systeem kan geluid maken tijdens het uitschakelen. U hoeft zich geen zorgen te maken, zolang u de instructies volgt.',
+    reminderTitle: 'Vergeet niet',
+    reminderText: 'Zodra de renovatiewerken klaar zijn, raadpleeg dan de gids om de apparaten te installeren en opnieuw te activeren om de bewaking te herstellen.',
+    reminderCheckbox: 'Voltooi het uitschakelen van de componenten',
+    understood: 'IK BEGRIJP HET',
   },
   more: {
     tiles: {
