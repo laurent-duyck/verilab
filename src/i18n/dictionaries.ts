@@ -252,6 +252,13 @@ const fr = {
     connectionCamera: 'Connexion de Caméra',
     goodSignalTitle: 'Bonne puissance du signal',
     goodSignalText: "Génial! La force du signal entre le composant et l'Unité Centrale est bonne.",
+    reinstallDoneTitle: 'Réinstallation terminée',
+    reinstalledSensor: "Votre Capteur d'ouverture est maintenant réinstallé",
+    reinstalledCamera: 'Votre Caméra est maintenant réinstallée',
+    monitoringActivated: 'Télésurveillance Verisure activée',
+    remainingInRenovation: 'Il vous reste {count} composants en mode rénovation',
+    reactivateAnotherComponent: 'RÉACTIVER UN AUTRE COMPOSANT',
+    completeLabel: 'COMPLÉTER',
   },
   more: {
     tiles: {
@@ -769,6 +776,13 @@ const nl: Dictionary = {
     connectionCamera: 'Verbinding van Camera',
     goodSignalTitle: 'Goede signaalsterkte',
     goodSignalText: 'Geweldig! De signaalsterkte tussen het component en de Centrale Eenheid is goed.',
+    reinstallDoneTitle: 'Herinstallatie voltooid',
+    reinstalledSensor: 'Uw Openingsmelder is nu opnieuw geïnstalleerd',
+    reinstalledCamera: 'Uw Camera is nu opnieuw geïnstalleerd',
+    monitoringActivated: 'Verisure-telemonitoring geactiveerd',
+    remainingInRenovation: 'Er blijven {count} componenten in renovatiemodus over',
+    reactivateAnotherComponent: 'NOG EEN COMPONENT ACTIVEREN',
+    completeLabel: 'VOLTOOIEN',
   },
   more: {
     tiles: {

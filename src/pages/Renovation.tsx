@@ -16,7 +16,7 @@ import {
 import renovationImage from '../assets/support-renovation.svg'
 import installVideoImage from '../assets/support-renovation-install-video.svg'
 import { useI18n } from '../i18n/I18nProvider'
-import { CAMERAS, CAMERA_SERIALS } from '../store/seed'
+import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
 import { DoorIcon } from '../components/icons/Shields'
 
@@ -136,10 +136,22 @@ import { DoorIcon } from '../components/icons/Shields'
  * dynamique selon le type du composant (« Connexion de Capteur
  * d'ouverture » / « Connexion de Caméra », gabarits i18n par
  * type), icône Wi-Fi verte centrée, titre « Bonne puissance du
- * signal », texte « Génial! … » et bouton « SUIVANT » inerte,
- * faute de capture de l'écran suivant : aucun composant
- * réellement réactivé dans le store, le nom saisi reste en
- * état local.
+ * signal » et texte « Génial! … ». SUIVANT applique réellement
+ * la réactivation dans le store démo et mène à l'écran final
+ * « Réinstallation terminée » : ni RETOUR ni FERMER, barre de
+ * progression rouge à 100 %, grand cercle vert à coche blanche,
+ * carte avec la ligne dynamique de réinstallation selon le type
+ * et « Télésurveillance Verisure activée », texte des composants
+ * restants en mode rénovation, bouton bordé « RÉACTIVER UN
+ * AUTRE COMPOSANT » (masqué s'il n'en reste aucun, sinon retour
+ * à la sélection) et bouton rouge « COMPLÉTER » vers l'Accueil :
+ * branchements logiques à confirmer. Le composant réactivé est
+ * retiré des composants désactivés du mode actif ; si c'était le
+ * dernier, le mode se termine et la bannière jaune de l'Accueil
+ * disparaît, sinon elle affiche le nouveau nombre d'alertes. Le
+ * nom saisi est appliqué via renameSensor pour les capteurs
+ * d'ouverture ; les caméras n'ont pas de mécanisme de renommage
+ * dans le store, leur nom saisi reste donc en état local.
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
@@ -156,11 +168,12 @@ import { DoorIcon } from '../components/icons/Shields'
 export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
-  const { sensors, sensorNames, renovation, activateRenovation } = useDemo()
+  const { sensors, sensorNames, renovation, activateRenovation, renameSensor } =
+    useDemo()
   const navigate = useNavigate()
   // Écran de gestion si le mode rénovation est déjà actif à l'ouverture.
   const [screen, setScreen] = useState<
-    'manage' | 'guide' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection'
+    'manage' | 'guide' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection' | 'activateDone'
   >(
     renovation ? 'manage' : 'guide',
   )
@@ -219,9 +232,12 @@ export function Renovation() {
   const disabledComponents = components.filter((component) =>
     (renovation?.componentIds ?? []).includes(component.id),
   )
-  const activateComponent = disabledComponents.find(
+  // Cherché dans tous les composants : il reste affiché à l'écran
+  // final après son retrait des composants désactivés.
+  const activateComponent = components.find(
     (component) => component.id === activateSelected,
   )
+  const remainingCount = renovation?.componentIds.length ?? 0
 
   const toggleComponent = (id: string) =>
     setSelected((prev) =>
@@ -246,11 +262,13 @@ export function Renovation() {
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {screen === 'activate' ||
-          screen === 'activateLocation' ||
-          screen === 'activateInstall' ||
-          screen === 'activateConnection' ||
-          (screen === 'guide' && step > 1 && step !== 5) ? (
+          {screen === 'activateDone' ? (
+            <span />
+          ) : screen === 'activate' ||
+            screen === 'activateLocation' ||
+            screen === 'activateInstall' ||
+            screen === 'activateConnection' ||
+            (screen === 'guide' && step > 1 && step !== 5) ? (
             <button
               type="button"
               onClick={() => {
@@ -282,30 +300,37 @@ export function Renovation() {
             <span />
           )}
           <h1 className="text-center text-[17px] leading-[20px] font-medium">{r.title}</h1>
-          <Link
-            to="/support"
-            className="justify-self-end text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
-          >
-            {t.common.close}
-          </Link>
+          {screen === 'activateDone' ? (
+            <span />
+          ) : (
+            <Link
+              to="/support"
+              className="justify-self-end text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
+            >
+              {t.common.close}
+            </Link>
+          )}
         </div>
         {(screen === 'activate' ||
           screen === 'activateLocation' ||
           screen === 'activateInstall' ||
           screen === 'activateConnection' ||
+          screen === 'activateDone' ||
           (screen === 'guide' && step > 1)) && (
           <div className="h-[3px] bg-line">
             <div
               className={`h-full bg-vivid ${
-                screen === 'activate' || step === 2
-                  ? 'w-[10%]'
-                  : screen === 'activateLocation' || step === 3
-                    ? 'w-[43%]'
-                    : screen === 'activateInstall' || step === 4
-                      ? 'w-[57%]'
-                      : screen === 'activateConnection' || step === 5
-                        ? 'w-[71%]'
-                        : 'w-[86%]'
+                screen === 'activateDone'
+                  ? 'w-full'
+                  : screen === 'activate' || step === 2
+                    ? 'w-[10%]'
+                    : screen === 'activateLocation' || step === 3
+                      ? 'w-[43%]'
+                      : screen === 'activateInstall' || step === 4
+                        ? 'w-[57%]'
+                        : screen === 'activateConnection' || step === 5
+                          ? 'w-[71%]'
+                          : 'w-[86%]'
               }`}
             />
           </div>
@@ -313,7 +338,9 @@ export function Renovation() {
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {screen === 'activateConnection'
+        {screen === 'activateDone'
+          ? r.reinstallDoneTitle
+          : screen === 'activateConnection'
           ? activateComponent?.kind === 'camera'
             ? r.connectionCamera
             : r.connectionSensor
@@ -336,7 +363,38 @@ export function Renovation() {
                         : r.readyTitle}
       </p>
 
-      {screen === 'activateConnection' ? (
+      {screen === 'activateDone' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mt-[48px] flex justify-center">
+            <span className="flex h-[96px] w-[96px] items-center justify-center rounded-full bg-[#16a34a] text-white">
+              <Check size={52} strokeWidth={2.4} />
+            </span>
+          </div>
+
+          <div className="mx-[16px] mt-[40px] rounded-[8px] bg-card shadow-card">
+            <p className="flex items-center gap-[12px] px-[16px] py-[18px] text-[16px] leading-[22px]">
+              <Check
+                size={22}
+                strokeWidth={2.4}
+                className="shrink-0 text-[#16a34a]"
+              />
+              <span>
+                {activateComponent?.kind === 'camera'
+                  ? r.reinstalledCamera
+                  : r.reinstalledSensor}
+              </span>
+            </p>
+            <p className="flex items-center gap-[12px] border-t border-line px-[16px] py-[18px] text-[16px] leading-[22px]">
+              <Check
+                size={22}
+                strokeWidth={2.4}
+                className="shrink-0 text-[#16a34a]"
+              />
+              <span>{r.monitoringActivated}</span>
+            </p>
+          </div>
+        </div>
+      ) : screen === 'activateConnection' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mt-[64px] flex justify-center text-[#16a34a]">
             <Wifi size={72} strokeWidth={1.6} />
@@ -680,11 +738,57 @@ export function Renovation() {
             {r.activateComponent}
           </button>
         </div>
+      ) : screen === 'activateDone' ? (
+        <div className="flex shrink-0 flex-col px-[16px] pt-[8px] pb-[16px]">
+          <p className="py-[10px] text-center text-[15px] leading-[21px] text-muted">
+            {r.remainingInRenovation.replace('{count}', String(remainingCount))}
+          </p>
+          {remainingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                // Retour à la sélection, composants encore désactivés.
+                setActivateSelected(null)
+                setScreen('activate')
+              }}
+              className="mt-[8px] flex h-[56px] items-center justify-center rounded-[4px] border border-line bg-card text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+            >
+              {r.reactivateAnotherComponent}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="mt-[14px] flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+          >
+            {r.completeLabel}
+          </button>
+        </div>
       ) : screen === 'activateConnection' ? (
         <button
           type="button"
-          // Inerte pour le moment, faute de capture de l'écran
-          // suivant : aucun composant réellement réactivé.
+          onClick={() => {
+            // Réactivation réellement appliquée dans le store démo :
+            // retrait des composants désactivés, fin du mode si
+            // c'était le dernier, nom appliqué pour les capteurs.
+            if (activateComponent && renovation) {
+              if (activateComponent.kind === 'sensor' && activateName.trim()) {
+                renameSensor(
+                  activateComponent.id.replace('sensor-', '') as SensorId,
+                  activateName.trim(),
+                )
+              }
+              const remainingIds = renovation.componentIds.filter(
+                (id) => id !== activateComponent.id,
+              )
+              activateRenovation(
+                remainingIds.length > 0
+                  ? { componentIds: remainingIds, endDate: renovation.endDate }
+                  : null,
+              )
+            }
+            setScreen('activateDone')
+          }}
           className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
         >
           {r.next}
