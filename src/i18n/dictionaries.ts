@@ -217,6 +217,10 @@ const fr = {
     passwordTitle: 'Entrez le mot de passe',
     passwordIntro: 'Entrez votre mot de passe de connexion pour continuer :',
     passwordPlaceholder: 'Entrez le mot de passe',
+    readyTitle: 'Prêt à démonter',
+    doneTitle: 'Désactivation terminée avec succès',
+    doneText: 'Les alarmes et les erreurs ne sont détectées ni signalées à la centrale d\'alarme tant que les composants ne sont pas réactivés.',
+    attentionNoiseText: 'Votre système peut faire du bruit lors de la désactivation. Il n\'y a rien à craindre, tant que vous suivez les instructions.',
   },
   more: {
     tiles: {
@@ -699,6 +703,10 @@ const nl: Dictionary = {
     passwordTitle: 'Voer het wachtwoord in',
     passwordIntro: 'Voer uw aanmeldwachtwoord in om door te gaan:',
     passwordPlaceholder: 'Voer het wachtwoord in',
+    readyTitle: 'Klaar om te demonteren',
+    doneTitle: 'Uitschakeling succesvol voltooid',
+    doneText: 'Alarmen en fouten worden niet gedetecteerd of gemeld aan de alarmcentrale zolang de componenten niet opnieuw zijn geactiveerd.',
+    attentionNoiseText: 'Uw systeem kan geluid maken tijdens het uitschakelen. U hoeft zich geen zorgen te maken, zolang u de instructies volgt.',
   },
   more: {
     tiles: {
