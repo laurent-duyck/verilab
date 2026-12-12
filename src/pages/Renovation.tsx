@@ -10,11 +10,14 @@ import {
   Fingerprint,
   Info,
   ScanFace,
+  TriangleAlert,
   Wifi,
 } from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import installVideoImage from '../assets/support-renovation-install-video.svg'
 import dismantlingVideoImage from '../assets/support-renovation-dismantling-video.svg'
+import cameraDismantlingVideoImage from '../assets/support-renovation-camera-dismantling-video.svg'
+import cameraInstallImage from '../assets/support-renovation-camera-install.svg'
 // Illustrations d'appareils recadrées des captures de Laurent, détourées
 // pour le mode clair : détecteur de chocs pour les capteurs d'ouverture
 // portes et fenêtres, caméra pour les caméras. Les illustrations
@@ -146,16 +149,17 @@ import { useDemo } from '../store/demoStore'
  * Le nouveau nom reste en état local du guide : le composant
  * n'est pas renommé dans le store dans cette PR. SUIVANT mène à
  * l'écran « Installer composant » : RETOUR, barre de progression
- * (segment rouge d'environ 57 %), zone vidéo YouTube recadrée de
- * la capture affichée comme image (aucune vraie vidéo externe
- * chargée, clic inerte ; vidéo et instructions du détecteur de
- * la capture, affichées telles quelles quel que soit le
- * composant démo sélectionné, faute de captures par type),
- * texte d'aide, 5 étapes numérotées à cercles rouges, lien
+ * (segment rouge d'environ 57 %), variante selon le type du
+ * composant sélectionné. Capteur d'ouverture : zone vidéo
+ * YouTube recadrée de la capture affichée comme image (aucune
+ * vraie vidéo externe chargée, clic inerte), texte d'aide,
+ * 5 étapes numérotées à cercles rouges. Caméra : image du
+ * support mural recadrée de la capture, bloc d'avertissement
+ * « Il s'agit d'un composant avec détection WiFi », 4 étapes
+ * numérotées ; la fin de la 4e étape, coupée sur la capture,
+ * est complétée par « des aiguilles d'une montre. », sens
+ * inverse du démontage, complétion déduite à confirmer. Lien
  * « BESOIN D'AIDE ? » inerte, faute de capture de son écran.
- * Ces instructions de remontage sont elles aussi uniquement
- * celles des portes et fenêtres ; les instructions de remontage
- * caméras viendront plus tard, cet écran n'est pas modifié ici.
  * SUIVANT mène à l'écran de connexion : RETOUR, barre de
  * progression (segment rouge d'environ 71 %), sous-titre
  * dynamique selon le type du composant (« Connexion de Capteur
@@ -258,6 +262,9 @@ export function Renovation() {
   const [activateSelected, setActivateSelected] = useState<string | null>(null)
   // Écran d'emplacement : nouveau nom, état local seulement.
   const [activateName, setActivateName] = useState('')
+  // Instructions de démontage : variante selon le type cliqué à
+  // l'étape 6 (portes et fenêtres, ou caméra).
+  const [dismantlingKind, setDismantlingKind] = useState<'sensor' | 'camera'>('sensor')
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
   const installSteps = [
     r.installStep1,
@@ -274,6 +281,20 @@ export function Renovation() {
     r.dismantleStep5,
     r.dismantleStep6,
     r.dismantleStep7,
+  ]
+  const cameraInstallSteps = [
+    r.installCameraStep1,
+    r.installCameraStep2,
+    r.installCameraStep3,
+    r.installCameraStep4,
+  ]
+  const cameraDismantleSteps = [
+    r.dismantleCameraStep1,
+    r.dismantleCameraStep2,
+    r.dismantleCameraStep3,
+    r.dismantleCameraStep4,
+    r.dismantleCameraStep5,
+    r.dismantleCameraStep6,
   ]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
@@ -454,17 +475,26 @@ export function Renovation() {
       {screen === 'dismantling' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <img
-            src={dismantlingVideoImage}
+            src={
+              dismantlingKind === 'camera'
+                ? cameraDismantlingVideoImage
+                : dismantlingVideoImage
+            }
             alt=""
             className="w-full shrink-0 object-contain"
           />
 
-          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
-            {r.dismantleIntro}
-          </p>
+          {dismantlingKind === 'sensor' && (
+            <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
+              {r.dismantleIntro}
+            </p>
+          )}
 
           <ol className="mt-[12px]">
-            {dismantleSteps.map((dismantleStep, index) => (
+            {(dismantlingKind === 'camera'
+              ? cameraDismantleSteps
+              : dismantleSteps
+            ).map((dismantleStep, index) => (
               <li
                 key={dismantleStep}
                 className="flex gap-[16px] border-b border-line px-[24px] py-[18px]"
@@ -525,17 +555,42 @@ export function Renovation() {
       ) : screen === 'activateInstall' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <img
-            src={installVideoImage}
+            src={
+              activateComponent?.kind === 'camera'
+                ? cameraInstallImage
+                : installVideoImage
+            }
             alt=""
             className="w-full shrink-0 object-contain"
           />
 
-          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
-            {r.installHelpText}
-          </p>
+          {activateComponent?.kind === 'camera' ? (
+            <div className="flex gap-[16px] border-b border-line px-[24px] py-[18px]">
+              <TriangleAlert
+                size={32}
+                strokeWidth={1.6}
+                className="mt-[2px] shrink-0 text-ink"
+              />
+              <div>
+                <p className="text-[17px] leading-[24px] font-bold">
+                  {r.installCameraWifiTitle}
+                </p>
+                <p className="mt-[6px] text-[17px] leading-[26px]">
+                  {r.installCameraWifiText}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
+              {r.installHelpText}
+            </p>
+          )}
 
           <ol className="mt-[12px]">
-            {installSteps.map((installStep, index) => (
+            {(activateComponent?.kind === 'camera'
+              ? cameraInstallSteps
+              : installSteps
+            ).map((installStep, index) => (
               <li
                 key={installStep}
                 className="flex gap-[16px] border-b border-line px-[24px] py-[18px]"
@@ -800,15 +855,13 @@ export function Renovation() {
               <li key={component.id} className="border-b border-line">
                 <button
                   type="button"
-                  // Instructions de démontage uniquement pour les
-                  // portes et fenêtres : le clic sur une caméra
-                  // reste inerte en attendant ses instructions.
-                  disabled={component.kind !== 'sensor'}
-                  aria-disabled={component.kind !== 'sensor'}
-                  onClick={() => setScreen('dismantling')}
-                  className={`flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left ${
-                    component.kind === 'sensor' ? 'active:opacity-70' : ''
-                  }`}
+                  // Instructions de démontage selon le type :
+                  // portes et fenêtres, ou caméra.
+                  onClick={() => {
+                    setDismantlingKind(component.kind)
+                    setScreen('dismantling')
+                  }}
+                  className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
                 >
                   <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
                     <img
