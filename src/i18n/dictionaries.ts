@@ -135,6 +135,15 @@ const fr = {
     where: "Où est l'urgence ?",
     otherLocation: 'Autre localisation',
     address: 'Rue des Tilleuls',
+    lastStep: "Dernière étape avant d'envoyer un SOS",
+    canWeCall: 'Pouvons-nous vous appeler en toute sécurité durant le SOS?',
+    yesCallMe: "OUI, APPELEZ-MOI S'IL VOUS PLAÎT",
+    noNotSafe: 'NON, JE NE SUIS PAS EN SÉCURITÉ',
+    notSafeToCall: "Il n'est pas prudent d'appeler",
+    silentListen:
+      'Nous écouterons silencieusement et utiliseront les images des composants disponibles pour vérifier la situation.',
+    confirmQuestion: 'Êtes-vous sûr de vouloir envoyer une alerte SOS à Verisure ?',
+    sendSos: 'ENVOYER SOS',
   },
   sosTimer: {
     title: 'Protection personnelle',
@@ -716,6 +725,15 @@ const nl: Dictionary = {
     where: 'Waar is het noodgeval?',
     otherLocation: 'Andere locatie',
     address: 'Lindenstraat',
+    lastStep: 'Laatste stap voordat u een SOS verstuurt',
+    canWeCall: 'Kunnen wij u veilig bellen tijdens de SOS?',
+    yesCallMe: 'JA, BEL MIJ ALSTUBLIEFT',
+    noNotSafe: 'NEE, IK BEN NIET VEILIG',
+    notSafeToCall: 'Het is niet veilig om te bellen',
+    silentListen:
+      'Wij luisteren stil mee en gebruiken de beelden van de beschikbare componenten om de situatie te controleren.',
+    confirmQuestion: 'Weet u zeker dat u een SOS-melding naar Verisure wilt versturen?',
+    sendSos: 'SOS VERSTUREN',
   },
   sosTimer: {
     title: 'Persoonlijke bescherming',
