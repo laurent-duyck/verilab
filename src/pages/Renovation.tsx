@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Info } from 'lucide-react'
+import { Calendar, ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import { useI18n } from '../i18n/I18nProvider'
 
@@ -16,11 +16,19 @@ import { useI18n } from '../i18n/I18nProvider'
  * progression fine (segment rouge d'environ 10 %), introduction,
  * liste à puces rouges, même encadré « Attention » et bouton rouge
  * « CONTINUER » en bas.
+ * Étape 3 « Entrez la date de fin » : barre de progression (segment
+ * rouge d'environ 43 %), texte d'explication, champ de date ouvrant un
+ * calendrier sur mesure en mode clair (mois courant, semaine du lundi,
+ * jours passés grisés et non sélectionnables, flèche suivant, flèche
+ * précédent seulement au-delà du mois courant) et bouton « SUIVANT »
+ * désactivé tant qu'aucune date n'est choisie.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
- * DÉMARRER mène à l'étape 2, RETOUR revient à l'étape 1. « CONTINUER »
- * est inerte dans la démo, faute de capture de l'étape suivante du guide.
+ * DÉMARRER mène à l'étape 2, CONTINUER à l'étape 3, RETOUR revient à
+ * l'étape précédente. « SUIVANT » est inerte dans la démo, faute de
+ * capture de l'étape suivante du guide. La date choisie reste en état
+ * local du guide, sans effet sur le store ni sur l'alarme.
  *
  * Illustration (étape 1) : recadrage exact de la capture de Laurent
  * (échelle, femme en salopette rouge qui peint au rouleau, homme
@@ -35,17 +43,28 @@ import { useI18n } from '../i18n/I18nProvider'
 export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
-  const [step, setStep] = useState<1 | 2>(1)
+  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const [endDate, setEndDate] = useState<Date | null>(null)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
+
+  const locale = t.time.locale
+  const formattedEndDate = endDate
+    ? new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(endDate)
+    : null
 
   return (
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {step === 2 ? (
+          {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep(1)}
+              onClick={() => setStep(step === 3 ? 2 : 1)}
               className="justify-self-start text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
             >
               {r.back}
@@ -61,15 +80,15 @@ export function Renovation() {
             {t.common.close}
           </Link>
         </div>
-        {step === 2 && (
+        {step > 1 && (
           <div className="h-[3px] bg-line">
-            <div className="h-full w-[10%] bg-vivid" />
+            <div className={`h-full bg-vivid ${step === 2 ? 'w-[10%]' : 'w-[43%]'}`} />
           </div>
         )}
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {step === 1 ? r.subtitle : r.infoTitle}
+        {step === 1 ? r.subtitle : step === 2 ? r.infoTitle : r.endDateTitle}
       </p>
 
       {step === 1 ? (
@@ -80,7 +99,7 @@ export function Renovation() {
 
           <div className="flex-1" />
         </>
-      ) : (
+      ) : step === 2 ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
             {r.infoIntro}
@@ -97,15 +116,37 @@ export function Renovation() {
 
           <div className="h-[32px]" />
         </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
+            {r.endDateIntro}
+          </p>
+
+          <p className="mt-[36px] px-[24px] text-[16px] font-medium">{r.endDateTitle}</p>
+
+          <button
+            type="button"
+            onClick={() => setCalendarOpen(true)}
+            aria-haspopup="dialog"
+            className="mt-[16px] ml-[24px] flex h-[56px] w-[260px] max-w-[calc(100%-48px)] items-center justify-between rounded-[4px] border border-line bg-card px-[16px] text-left text-[16px] active:opacity-70"
+          >
+            <span className={formattedEndDate ? 'text-ink' : 'text-muted'}>
+              {formattedEndDate ?? r.chooseDate}
+            </span>
+            <Calendar size={20} strokeWidth={1.7} className="shrink-0 text-muted" />
+          </button>
+        </div>
       )}
 
-      <div className="mx-[16px] shrink-0 border-l-[3px] border-vivid bg-card px-[16px] py-[14px] shadow-card">
-        <p className="flex items-center gap-[8px] text-[16px] font-medium">
-          <Info size={20} strokeWidth={1.7} />
-          {r.attentionTitle}
-        </p>
-        <p className="mt-[8px] text-[15px] leading-[21px] text-muted">{r.attentionText}</p>
-      </div>
+      {step < 3 && (
+        <div className="mx-[16px] shrink-0 border-l-[3px] border-vivid bg-card px-[16px] py-[14px] shadow-card">
+          <p className="flex items-center gap-[8px] text-[16px] font-medium">
+            <Info size={20} strokeWidth={1.7} />
+            {r.attentionTitle}
+          </p>
+          <p className="mt-[8px] text-[15px] leading-[21px] text-muted">{r.attentionText}</p>
+        </div>
+      )}
 
       {step === 1 ? (
         <button
@@ -115,15 +156,178 @@ export function Renovation() {
         >
           {r.start}
         </button>
-      ) : (
+      ) : step === 2 ? (
         <button
           type="button"
-          aria-disabled="true"
-          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white"
+          onClick={() => setStep(3)}
+          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
         >
           {r.continueLabel}
         </button>
+      ) : (
+        <button
+          type="button"
+          disabled={!endDate}
+          aria-disabled={!endDate}
+          className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
+            endDate ? 'active:opacity-80' : 'opacity-40'
+          }`}
+        >
+          {r.next}
+        </button>
       )}
+
+      {calendarOpen && (
+        <EndDateCalendar
+          locale={locale}
+          selected={endDate}
+          onClose={() => setCalendarOpen(false)}
+          onSelect={(date) => {
+            setEndDate(date)
+            setCalendarOpen(false)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+/**
+ * Calendrier sur mesure de l'étape 3, d'après la capture de Laurent,
+ * en mode clair : panneau par-dessus la page assombrie, titre
+ * « mois année » centré, flèche suivant à droite, flèche précédent
+ * seulement au-delà du mois courant, semaine commençant le lundi,
+ * jours passés (aujourd'hui inclus) grisés et non sélectionnables,
+ * jours des mois voisins affichés en début/fin de grille. Le choix
+ * d'un jour ferme le calendrier ; un clic sur le fond aussi.
+ */
+function EndDateCalendar({
+  locale,
+  selected,
+  onClose,
+  onSelect,
+}: {
+  locale: string
+  selected: Date | null
+  onClose: () => void
+  onSelect: (date: Date) => void
+}) {
+  const today = new Date()
+  const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1)
+  const [viewMonth, setViewMonth] = useState(
+    () =>
+      selected
+        ? new Date(selected.getFullYear(), selected.getMonth(), 1)
+        : currentMonth,
+  )
+
+  // Premier jour sélectionnable : demain (aujourd'hui est grisé sur la capture).
+  const firstSelectable = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)
+
+  const monthTitle = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric',
+  }).format(viewMonth)
+
+  // En-têtes lu/ma/me… (FR) ou ma/di/wo… (NL), semaine du lundi.
+  const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    // Le 1er janvier 2024 était un lundi.
+    weekdayFormat
+      .format(new Date(2024, 0, 1 + i))
+      .replace(/[^a-zà-ÿ]/gi, '')
+      .slice(0, 2)
+      .toLowerCase(),
+  )
+
+  const firstOfMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1)
+  const offset = (firstOfMonth.getDay() + 6) % 7 // lundi = 0
+  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate()
+  const cellCount = Math.ceil((offset + daysInMonth) / 7) * 7
+  const days = Array.from(
+    { length: cellCount },
+    (_, i) =>
+      new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1 - offset + i),
+  )
+
+  const canGoBack = viewMonth > currentMonth
+  const shiftMonth = (delta: number) =>
+    setViewMonth(
+      (prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1),
+    )
+
+  const isSameDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-[16px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={monthTitle}
+        className="w-full max-w-[560px] rounded-[8px] bg-card px-[20px] py-[24px] text-ink shadow-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="grid grid-cols-[40px_1fr_40px] items-center">
+          {canGoBack ? (
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              className="flex h-[40px] w-[40px] items-center justify-center active:opacity-70"
+            >
+              <ChevronLeft size={24} strokeWidth={1.7} />
+            </button>
+          ) : (
+            <span />
+          )}
+          <p className="text-center text-[17px] font-medium">{monthTitle}</p>
+          <button
+            type="button"
+            onClick={() => shiftMonth(1)}
+            className="flex h-[40px] w-[40px] items-center justify-center active:opacity-70"
+          >
+            <ChevronRight size={24} strokeWidth={1.7} />
+          </button>
+        </div>
+
+        <div className="mt-[20px] grid grid-cols-7">
+          {weekdays.map((weekday) => (
+            <p
+              key={weekday}
+              className="py-[8px] text-center text-[14px] font-medium text-muted"
+            >
+              {weekday}
+            </p>
+          ))}
+          {days.map((day) => {
+            const inMonth = day.getMonth() === viewMonth.getMonth()
+            const disabled = day < firstSelectable
+            const isSelected = selected !== null && isSameDay(day, selected)
+            return (
+              <button
+                key={day.toISOString()}
+                type="button"
+                disabled={disabled}
+                onClick={() => onSelect(day)}
+                className={`mx-auto flex h-[44px] w-[44px] items-center justify-center rounded-full text-[16px] ${
+                  isSelected
+                    ? 'bg-vivid font-medium text-white'
+                    : disabled || !inMonth
+                      ? 'text-muted'
+                      : 'text-ink active:opacity-70'
+                }`}
+              >
+                {day.getDate()}
+              </button>
+            )
+          })}
+        </div>
+      </div>
     </div>
   )
 }
