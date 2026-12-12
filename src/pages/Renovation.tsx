@@ -53,7 +53,13 @@ import { DoorIcon } from '../components/icons/Shields'
  * par-dessus l'étape 5 assombrie : même illustration qu'à l'étape 1,
  * texte de rappel, case à cocher « Terminez la désactivation des
  * composants » et pied « J'AI COMPRIS » désactivé tant que la case
- * n'est pas cochée.
+ * n'est pas cochée. Étape 6 « Prêt à démonter » (même sous-titre
+ * qu'à l'étape 5) : RETOUR réapparaît, barre de progression
+ * (segment rouge d'environ 86 %), textes sur les composants
+ * désactivés, liste défilante des seuls composants cochés à
+ * l'étape 4 dans Verilab (mêmes noms démo, numéros de série fictifs,
+ * types et visuels qu'à l'étape 4), chacun avec un chevron rouge à
+ * droite, et bouton rouge « SUIVANT » en bas.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
@@ -65,8 +71,11 @@ import { DoorIcon } from '../components/icons/Shields'
  * vérification n'existe pas encore dans Verilab, faute de capture, et
  * aucun code ni mot de passe attendu n'est vérifié dans la démo.
  * « SUIVANT » (étape 5) ouvre la modale « N'oubliez pas » ; son
- * « J'AI COMPRIS », activé une fois la case cochée, est inerte, faute
- * de capture de l'écran suivant. Aucun composant n'est réellement désactivé. La date et la sélection restent en
+ * « J'AI COMPRIS », activé une fois la case cochée, ferme la modale
+ * et mène à l'étape 6, dont RETOUR revient à l'étape 5. Le clic sur
+ * un composant de l'étape 6 (chevron rouge) et son « SUIVANT » sont
+ * inertes, faute de captures des instructions de démontage et de
+ * l'écran suivant. Aucun composant n'est réellement désactivé. La date et la sélection restent en
  * état local du guide, sans effet sur le store ni sur l'alarme ; le
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
@@ -85,7 +94,7 @@ export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
   const { sensors, sensorNames } = useDemo()
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
@@ -114,6 +123,11 @@ export function Renovation() {
     })),
   ]
 
+  // Étape 6 : seuls les composants cochés à l'étape 4 dans Verilab.
+  const selectedComponents = components.filter((component) =>
+    selected.includes(component.id),
+  )
+
   const toggleComponent = (id: string) =>
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -132,10 +146,12 @@ export function Renovation() {
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {step > 1 && step < 5 ? (
+          {step > 1 && step !== 5 ? (
             <button
               type="button"
-              onClick={() => setStep(step === 4 ? 3 : step === 3 ? 2 : 1)}
+              onClick={() =>
+                setStep(step === 6 ? 5 : step === 4 ? 3 : step === 3 ? 2 : 1)
+              }
               className="justify-self-start text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
             >
               {r.back}
@@ -161,7 +177,9 @@ export function Renovation() {
                     ? 'w-[43%]'
                     : step === 4
                       ? 'w-[57%]'
-                      : 'w-[71%]'
+                      : step === 5
+                        ? 'w-[71%]'
+                        : 'w-[86%]'
               }`}
             />
           </div>
@@ -270,7 +288,7 @@ export function Renovation() {
             })}
           </ul>
         </div>
-      ) : (
+      ) : step === 5 ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <h2 className="mt-[48px] px-[24px] text-center text-[20px] leading-[26px] font-medium">
             {r.doneTitle}
@@ -287,6 +305,41 @@ export function Renovation() {
               {r.attentionNoiseText}
             </p>
           </div>
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
+            {r.disabledIntro}
+          </p>
+
+          <p className="mt-[28px] px-[24px] text-[17px] leading-[26px]">
+            {r.disabledSelect}
+          </p>
+
+          <ul className="mt-[12px]">
+            {selectedComponents.map((component) => (
+              <li key={component.id} className="border-b border-line">
+                <div className="flex w-full items-center gap-[16px] px-[24px] py-[18px]">
+                  <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
+                    {component.kind === 'camera' ? (
+                      <Camera size={34} strokeWidth={1.4} />
+                    ) : (
+                      <DoorIcon className="h-[40px] w-[32px]" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[17px] leading-[22px] font-medium">
+                      {component.name}
+                    </span>
+                    <span className="mt-[2px] block text-[15px] leading-[20px] text-muted">
+                      {component.serial} - {component.type}
+                    </span>
+                  </span>
+                  <ChevronRight size={24} strokeWidth={1.7} className="shrink-0 text-vivid" />
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -340,10 +393,17 @@ export function Renovation() {
         >
           {r.disableLabel}
         </button>
-      ) : (
+      ) : step === 5 ? (
         <button
           type="button"
           onClick={() => setReminderOpen(true)}
+          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+        >
+          {r.next}
+        </button>
+      ) : (
+        <button
+          type="button"
           className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
         >
           {r.next}
@@ -377,6 +437,10 @@ export function Renovation() {
           checked={reminderChecked}
           onToggle={() => setReminderChecked((prev) => !prev)}
           onClose={() => setReminderOpen(false)}
+          onUnderstood={() => {
+            setReminderOpen(false)
+            setStep(6)
+          }}
         />
       )}
 
@@ -718,8 +782,8 @@ function PasswordModal({
  * coche/décoche au clic sur la case ou le libellé, état coché en
  * fond rouge avec coche blanche, comme à l'étape 4. J'AI COMPRIS est
  * désactivé, gris, tant que la case n'est pas cochée ; activé en
- * rouge dès qu'elle est cochée, mais inerte au clic, faute de
- * capture de l'écran suivant. Un clic sur le fond assombri ferme la
+ * rouge dès qu'elle est cochée, il ferme la modale et mène à
+ * l'étape 6. Un clic sur le fond assombri ferme la
  * modale et revient à l'étape 5, de façon cohérente avec les modales
  * précédentes ; l'état de la case est conservé pendant la session du
  * guide. Aucun composant n'est réellement désactivé.
@@ -728,10 +792,12 @@ function ReminderModal({
   checked,
   onToggle,
   onClose,
+  onUnderstood,
 }: {
   checked: boolean
   onToggle: () => void
   onClose: () => void
+  onUnderstood: () => void
 }) {
   const { t } = useI18n()
   const r = t.renovation
@@ -776,6 +842,7 @@ function ReminderModal({
           type="button"
           disabled={!checked}
           aria-disabled={!checked}
+          onClick={onUnderstood}
           className={`w-full border-t border-line py-[20px] text-center text-[16px] font-medium tracking-[0.06em] ${
             checked ? 'text-vivid active:opacity-70' : 'text-muted'
           }`}

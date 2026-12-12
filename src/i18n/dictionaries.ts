@@ -225,6 +225,8 @@ const fr = {
     reminderText: 'Une fois les travaux de rénovation terminés, reportez-vous au guide pour installer et réactiver les appareils afin de rétablir la surveillance.',
     reminderCheckbox: 'Terminez la désactivation des composants',
     understood: "J'AI COMPRIS",
+    disabledIntro: 'Les composants suivants ont été désactivés et sont prêts à être démontés.',
+    disabledSelect: 'Sélectionnez un composant et suivez les instructions de démontage.',
   },
   more: {
     tiles: {
@@ -715,6 +717,8 @@ const nl: Dictionary = {
     reminderText: 'Zodra de renovatiewerken klaar zijn, raadpleeg dan de gids om de apparaten te installeren en opnieuw te activeren om de bewaking te herstellen.',
     reminderCheckbox: 'Voltooi het uitschakelen van de componenten',
     understood: 'IK BEGRIJP HET',
+    disabledIntro: 'De volgende componenten zijn uitgeschakeld en klaar om te worden gedemonteerd.',
+    disabledSelect: 'Selecteer een component en volg de demontage-instructies.',
   },
   more: {
     tiles: {
