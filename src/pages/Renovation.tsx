@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Calendar, ChevronLeft, ChevronRight, Info } from 'lucide-react'
+import { Calendar, Camera, Check, ChevronLeft, ChevronRight, Info } from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import { useI18n } from '../i18n/I18nProvider'
+import { CAMERAS, CAMERA_SERIALS } from '../store/seed'
+import { useDemo } from '../store/demoStore'
+import { DoorIcon } from '../components/icons/Shields'
 
 /**
  * Support — Rénovation, guide en étapes d'après les captures de l'app
@@ -22,13 +25,21 @@ import { useI18n } from '../i18n/I18nProvider'
  * jours passés grisés et non sélectionnables, flèche suivant, flèche
  * précédent seulement au-delà du mois courant) et bouton « SUIVANT »
  * désactivé tant qu'aucune date n'est choisie.
+ * Étape 4 « Sélectionnez le composant » : barre de progression
+ * (segment rouge d'environ 57 %), liste défilante des composants de
+ * démonstration de Verilab (capteurs d'ouverture du store et caméras,
+ * mêmes noms et numéros de série fictifs que dans le reste de l'app),
+ * sélection multiple par cases à cocher et bouton « DESACTIVER »
+ * désactivé tant qu'aucun composant n'est coché.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
  * DÉMARRER mène à l'étape 2, CONTINUER à l'étape 3, RETOUR revient à
- * l'étape précédente. « SUIVANT » est inerte dans la démo, faute de
- * capture de l'étape suivante du guide. La date choisie reste en état
- * local du guide, sans effet sur le store ni sur l'alarme.
+ * l'étape précédente. « SUIVANT » (étape 3, date choisie) mène à
+ * l'étape 4. « DESACTIVER » est inerte dans la démo, faute de capture
+ * de l'étape suivante du guide : aucun composant n'est réellement
+ * désactivé. La date et la sélection restent en état local du guide,
+ * sans effet sur le store ni sur l'alarme.
  *
  * Illustration (étape 1) : recadrage exact de la capture de Laurent
  * (échelle, femme en salopette rouge qui peint au rouleau, homme
@@ -43,10 +54,37 @@ import { useI18n } from '../i18n/I18nProvider'
 export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
-  const [step, setStep] = useState<1 | 2 | 3>(1)
+  const { sensors, sensorNames } = useDemo()
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
+
+  // Composants de démonstration de Verilab, tels quels : capteurs
+  // d'ouverture du store (noms personnalisés éventuels compris) et
+  // caméras, avec leurs numéros de série fictifs.
+  const components = [
+    ...sensors.map((sensor) => ({
+      id: `sensor-${sensor.id}`,
+      name: sensorNames[sensor.id] ?? t.doorsWindows.sensors[sensor.id],
+      serial: sensor.serial,
+      type: r.sensorType,
+      kind: 'sensor' as const,
+    })),
+    ...CAMERAS.map((id) => ({
+      id: `camera-${id}`,
+      name: t.cameras.names[id],
+      serial: CAMERA_SERIALS[id],
+      type: r.cameraType,
+      kind: 'camera' as const,
+    })),
+  ]
+
+  const toggleComponent = (id: string) =>
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    )
 
   const locale = t.time.locale
   const formattedEndDate = endDate
@@ -64,7 +102,7 @@ export function Renovation() {
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep(step === 3 ? 2 : 1)}
+              onClick={() => setStep(step === 4 ? 3 : step === 3 ? 2 : 1)}
               className="justify-self-start text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
             >
               {r.back}
@@ -82,13 +120,23 @@ export function Renovation() {
         </div>
         {step > 1 && (
           <div className="h-[3px] bg-line">
-            <div className={`h-full bg-vivid ${step === 2 ? 'w-[10%]' : 'w-[43%]'}`} />
+            <div
+              className={`h-full bg-vivid ${
+                step === 2 ? 'w-[10%]' : step === 3 ? 'w-[43%]' : 'w-[57%]'
+              }`}
+            />
           </div>
         )}
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {step === 1 ? r.subtitle : step === 2 ? r.infoTitle : r.endDateTitle}
+        {step === 1
+          ? r.subtitle
+          : step === 2
+            ? r.infoTitle
+            : step === 3
+              ? r.endDateTitle
+              : r.selectTitle}
       </p>
 
       {step === 1 ? (
@@ -116,7 +164,7 @@ export function Renovation() {
 
           <div className="h-[32px]" />
         </div>
-      ) : (
+      ) : step === 3 ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
             {r.endDateIntro}
@@ -135,6 +183,51 @@ export function Renovation() {
             </span>
             <Calendar size={20} strokeWidth={1.7} className="shrink-0 text-muted" />
           </button>
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px] text-muted">
+            {r.selectIntro}
+          </p>
+
+          <ul className="mt-[12px]">
+            {components.map((component) => {
+              const checked = selected.includes(component.id)
+              return (
+                <li key={component.id} className="border-b border-line">
+                  <button
+                    type="button"
+                    aria-pressed={checked}
+                    onClick={() => toggleComponent(component.id)}
+                    className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
+                  >
+                    <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
+                      {component.kind === 'camera' ? (
+                        <Camera size={34} strokeWidth={1.4} />
+                      ) : (
+                        <DoorIcon className="h-[40px] w-[32px]" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[17px] leading-[22px] font-medium">
+                        {component.name}
+                      </span>
+                      <span className="mt-[2px] block text-[15px] leading-[20px] text-muted">
+                        {component.serial} - {component.type}
+                      </span>
+                    </span>
+                    <span
+                      className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[3px] border ${
+                        checked ? 'border-vivid bg-vivid text-white' : 'border-muted bg-card'
+                      }`}
+                    >
+                      {checked && <Check size={18} strokeWidth={2.4} />}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
 
@@ -164,16 +257,28 @@ export function Renovation() {
         >
           {r.continueLabel}
         </button>
-      ) : (
+      ) : step === 3 ? (
         <button
           type="button"
           disabled={!endDate}
           aria-disabled={!endDate}
+          onClick={() => setStep(4)}
           className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
             endDate ? 'active:opacity-80' : 'opacity-40'
           }`}
         >
           {r.next}
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled={selected.length === 0}
+          aria-disabled={selected.length === 0}
+          className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
+            selected.length > 0 ? 'active:opacity-80' : 'opacity-40'
+          }`}
+        >
+          {r.disableLabel}
         </button>
       )}
 
