@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
   Calendar,
-  Camera,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -16,10 +15,18 @@ import {
 import renovationImage from '../assets/support-renovation.svg'
 import installVideoImage from '../assets/support-renovation-install-video.svg'
 import dismantlingVideoImage from '../assets/support-renovation-dismantling-video.svg'
+// Illustrations d'appareils recadrées des captures de Laurent, détourées
+// pour le mode clair : détecteur de chocs pour les capteurs d'ouverture
+// portes et fenêtres, caméra pour les caméras. Les illustrations
+// détecteur de fumée et serrure connectée sont dans les assets
+// (support-renovation-device-smoke.svg / -device-lock.svg), prêtes à
+// l'emploi, mais pas encore affichées : aucun composant démo de ces
+// types n'existe dans Verilab pour le moment.
+import sensorDeviceImage from '../assets/support-renovation-device-sensor.svg'
+import cameraDeviceImage from '../assets/support-renovation-device-camera.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
-import { DoorIcon } from '../components/icons/Shields'
 
 /**
  * Support — Rénovation, guide en étapes d'après les captures de l'app
@@ -544,11 +551,15 @@ export function Renovation() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mt-[36px] flex justify-center text-ink">
             <span className="flex h-[120px] w-[80px] items-center justify-center">
-              {activateComponent?.kind === 'camera' ? (
-                <Camera size={72} strokeWidth={1.2} />
-              ) : (
-                <DoorIcon className="h-[96px] w-[72px]" />
-              )}
+              <img
+                src={
+                  activateComponent?.kind === 'camera'
+                    ? cameraDeviceImage
+                    : sensorDeviceImage
+                }
+                alt=""
+                className="h-[120px] w-[80px] object-contain"
+              />
             </span>
           </div>
 
@@ -595,11 +606,15 @@ export function Renovation() {
                     className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
                   >
                     <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
-                      {component.kind === 'camera' ? (
-                        <Camera size={34} strokeWidth={1.4} />
-                      ) : (
-                        <DoorIcon className="h-[40px] w-[32px]" />
-                      )}
+                      <img
+                        src={
+                          component.kind === 'camera'
+                            ? cameraDeviceImage
+                            : sensorDeviceImage
+                        }
+                        alt=""
+                        className="h-[56px] w-[40px] object-contain"
+                      />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] leading-[22px] font-medium">
@@ -693,11 +708,15 @@ export function Renovation() {
                     className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
                   >
                     <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
-                      {component.kind === 'camera' ? (
-                        <Camera size={34} strokeWidth={1.4} />
-                      ) : (
-                        <DoorIcon className="h-[40px] w-[32px]" />
-                      )}
+                      <img
+                        src={
+                          component.kind === 'camera'
+                            ? cameraDeviceImage
+                            : sensorDeviceImage
+                        }
+                        alt=""
+                        className="h-[56px] w-[40px] object-contain"
+                      />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[17px] leading-[22px] font-medium">
@@ -764,11 +783,15 @@ export function Renovation() {
                   }`}
                 >
                   <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
-                    {component.kind === 'camera' ? (
-                      <Camera size={34} strokeWidth={1.4} />
-                    ) : (
-                      <DoorIcon className="h-[40px] w-[32px]" />
-                    )}
+                    <img
+                      src={
+                        component.kind === 'camera'
+                          ? cameraDeviceImage
+                          : sensorDeviceImage
+                      }
+                      alt=""
+                      className="h-[56px] w-[40px] object-contain"
+                    />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[17px] leading-[22px] font-medium">
