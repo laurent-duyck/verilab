@@ -6,6 +6,9 @@ export type PendingAction = { kind: 'arm'; mode: Exclude<AlarmMode, 'off'> } | {
 
 export type Overlay = { kind: 'mode' } | { kind: 'pin'; action: PendingAction } | null
 
+/** Mode rénovation actif : composants désactivés et date de fin prévue (ISO). */
+export type RenovationMode = { componentIds: string[]; endDate: string }
+
 type State = ReturnType<typeof createSeed> & {
   overlay: Overlay
   pending: PendingAction | null
@@ -15,6 +18,8 @@ type State = ReturnType<typeof createSeed> & {
   homeLayout: HomeLayout
   /** Noms personnalisés des capteurs (sinon le nom traduit par défaut). */
   sensorNames: Partial<Record<SensorId, string>>
+  /** Mode rénovation actif, ou null. En mémoire seulement, comme le reste de la démo. */
+  renovation: RenovationMode | null
 }
 
 type Action =
@@ -28,6 +33,7 @@ type Action =
   | { type: 'SET_HOME_LAYOUT'; layout: HomeLayout }
   | { type: 'RENAME_SENSOR'; id: SensorId; name: string }
   | { type: 'TAKE_PHOTO'; camera: CameraId; at: number }
+  | { type: 'ACTIVATE_RENOVATION'; renovation: RenovationMode }
 
 const PENDING_MS = 1500
 
@@ -53,6 +59,8 @@ function reducer(state: State, action: Action): State {
       else next.alarm = { mode: done.kind === 'arm' ? done.mode : 'off', at, by: CURRENT_USER }
       return next
     }
+    case 'ACTIVATE_RENOVATION':
+      return { ...state, renovation: action.renovation }
     case 'TAKE_PHOTO': {
       const event: HistoryEvent = { id: `photo-${action.at}`, type: 'photo', at: action.at, by: action.camera }
       return { ...state, events: [event, ...state.events] }
@@ -89,6 +97,8 @@ type DemoContext = State & {
   setHomeLayout: (layout: HomeLayout) => void
   /** En mémoire seulement, comme les utilisateurs. */
   renameSensor: (id: SensorId, name: string) => void
+  /** Active le mode rénovation (fin du guide Support). En mémoire seulement. */
+  activateRenovation: (renovation: RenovationMode) => void
 }
 
 const Ctx = createContext<DemoContext | null>(null)
@@ -101,6 +111,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     routines: [],
     homeLayout: { order: [...HOME_TILES], hidden: [] },
     sensorNames: {},
+    renovation: null,
   }))
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -120,6 +131,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       toggleRoutine: (id: string) => dispatch({ type: 'TOGGLE_ROUTINE', id }),
       setHomeLayout: (layout: HomeLayout) => dispatch({ type: 'SET_HOME_LAYOUT', layout }),
       renameSensor: (id: SensorId, name: string) => dispatch({ type: 'RENAME_SENSOR', id, name }),
+      activateRenovation: (renovation: RenovationMode) => dispatch({ type: 'ACTIVATE_RENOVATION', renovation }),
     }),
     [],
   )

@@ -227,6 +227,9 @@ const fr = {
     understood: "J'AI COMPRIS",
     disabledIntro: 'Les composants suivants ont été désactivés et sont prêts à être démontés.',
     disabledSelect: 'Sélectionnez un composant et suivez les instructions de démontage.',
+    alertTitleOne: '1 alerte',
+    alertTitleMany: '{count} alertes',
+    alertMore: 'Cliquez pour en voir plus',
   },
   more: {
     tiles: {
@@ -719,6 +722,9 @@ const nl: Dictionary = {
     understood: 'IK BEGRIJP HET',
     disabledIntro: 'De volgende componenten zijn uitgeschakeld en klaar om te worden gedemonteerd.',
     disabledSelect: 'Selecteer een component en volg de demontage-instructies.',
+    alertTitleOne: '1 melding',
+    alertTitleMany: '{count} meldingen',
+    alertMore: 'Klik om meer te zien',
   },
   more: {
     tiles: {
