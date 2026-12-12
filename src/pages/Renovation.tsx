@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import {
   Calendar,
   Camera,
@@ -172,6 +172,20 @@ import { DoorIcon } from '../components/icons/Shields'
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
+ * Depuis l'écran « Mode Rénovation actif » ouvert par la bannière
+ * jaune de l'Accueil, les trois choix reviennent aux écrans déjà
+ * faits (Laurent : « Les 3 choix reviennent au écran qu'on a déjà
+ * fait ») : l'écran initial est passé par l'état de navigation
+ * (initialFlow) — changement de date (étape 3, calendrier ouvert,
+ * date actuelle présélectionnée), désactiver un autre appareil
+ * (étape 4, tous les composants, déjà désactivés cochés) ou
+ * réinstaller l'appareil (sélection du composant à activer).
+ * Retours choisis quand on vient de la bannière : RETOUR depuis
+ * l'écran initial et SUIVANT après changement de date reviennent
+ * à l'écran « Mode Rénovation actif », FERMER revient à
+ * l'Accueil ; les fins de parcours existantes sont inchangées
+ * (étape 6 et COMPLÉTER vers l'Accueil).
+ *
  * Illustration (étape 1) : recadrage exact de la capture de Laurent
  * (échelle, femme en salopette rouge qui peint au rouleau, homme
  * accroupi avec un pot de peinture). Son fond d'origine est sombre :
@@ -188,21 +202,46 @@ export function Renovation() {
   const { sensors, sensorNames, renovation, activateRenovation, renameSensor } =
     useDemo()
   const navigate = useNavigate()
-  // Écran de gestion si le mode rénovation est déjà actif à l'ouverture.
+  const location = useLocation()
+  // Écran initial demandé par l'écran « Mode Rénovation actif »
+  // (bannière jaune de l'Accueil) : ses trois choix reviennent aux
+  // écrans déjà faits du guide.
+  const navState = location.state as {
+    from?: string
+    initialFlow?: 'changeDate' | 'disableAnother' | 'activate'
+  } | null
+  const fromBanner = navState?.from === 'banner'
+  const initialFlow = fromBanner ? navState?.initialFlow : undefined
+  // Écran de gestion si le mode rénovation est déjà actif à l'ouverture,
+  // sauf écran initial demandé depuis la bannière.
   const [screen, setScreen] = useState<
     'manage' | 'guide' | 'dismantling' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection' | 'activateDone'
   >(
-    renovation ? 'manage' : 'guide',
+    initialFlow === 'activate'
+      ? 'activate'
+      : initialFlow
+        ? 'guide'
+        : renovation
+          ? 'manage'
+          : 'guide',
   )
-  // Parcours lancé depuis l'écran de gestion, pour les retours.
+  // Parcours lancé depuis l'écran de gestion (ou la bannière), pour les retours.
   const [manageFlow, setManageFlow] = useState<
     'none' | 'instructions' | 'changeDate' | 'disableAnother'
-  >('none')
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
+  >(
+    initialFlow === 'changeDate'
+      ? 'changeDate'
+      : initialFlow === 'disableAnother'
+        ? 'disableAnother'
+        : 'none',
+  )
+  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(
+    initialFlow === 'changeDate' ? 3 : initialFlow === 'disableAnother' ? 4 : 1,
+  )
   const [endDate, setEndDate] = useState<Date | null>(() =>
     renovation?.endDate ? new Date(renovation.endDate) : null,
   )
-  const [calendarOpen, setCalendarOpen] = useState(false)
+  const [calendarOpen, setCalendarOpen] = useState(initialFlow === 'changeDate')
   const [selected, setSelected] = useState<string[]>(() => renovation?.componentIds ?? [])
   const [modal, setModal] = useState<'none' | 'identification' | 'password'>('none')
   const [reminderOpen, setReminderOpen] = useState(false)
@@ -275,6 +314,17 @@ export function Renovation() {
     setScreen('manage')
   }
 
+  // Retour à l'écran d'origine du parcours : écran « Mode
+  // Rénovation actif » si on vient de la bannière de l'Accueil,
+  // sinon écran de gestion du guide.
+  const openReturn = () => {
+    if (fromBanner) {
+      navigate('/mode-renovation-actif')
+    } else {
+      openManage()
+    }
+  }
+
   const locale = t.time.locale
   const formattedEndDate = endDate
     ? new Intl.DateTimeFormat(locale, {
@@ -307,13 +357,13 @@ export function Renovation() {
                   // Retour à la sélection, composant conservé.
                   setScreen('activate')
                 } else if (screen === 'activate') {
-                  openManage()
+                  openReturn()
                 } else if (
                   (manageFlow === 'instructions' && step === 6) ||
                   (manageFlow === 'changeDate' && step === 3) ||
                   (manageFlow === 'disableAnother' && step === 4)
                 ) {
-                  openManage()
+                  openReturn()
                 } else {
                   setStep(step === 6 ? 5 : step === 4 ? 3 : step === 3 ? 2 : 1)
                 }
@@ -332,7 +382,7 @@ export function Renovation() {
             <span />
           ) : (
             <Link
-              to="/support"
+              to={fromBanner ? '/' : '/support'}
               className="justify-self-end text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
             >
               {t.common.close}
@@ -938,12 +988,13 @@ export function Renovation() {
           onClick={() => {
             if (manageFlow === 'changeDate' && renovation && endDate) {
               // Met à jour la date du mode actif, composants inchangés,
-              // puis retour à l'écran de gestion (interprétation).
+              // puis retour à l'écran d'origine (gestion, ou écran
+              // « Mode Rénovation actif » depuis la bannière).
               activateRenovation({
                 componentIds: renovation.componentIds,
                 endDate: endDate.toISOString(),
               })
-              openManage()
+              openReturn()
             } else {
               setStep(4)
             }
