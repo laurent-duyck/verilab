@@ -248,6 +248,10 @@ const fr = {
     installStep4: 'Montez le détecteur (la grande pièce) sur le support. Alignez les extrémités courtes (opposées à la vis de verrouillage) et enclenchez le détecteur en place.',
     installStep5: 'Tournez la vis de verrouillage de 90 degrés dans le sens des aiguilles d\'une montre pour la sécuriser.',
     needHelp: "BESOIN D'AIDE ?",
+    connectionSensor: "Connexion de Capteur d'ouverture",
+    connectionCamera: 'Connexion de Caméra',
+    goodSignalTitle: 'Bonne puissance du signal',
+    goodSignalText: "Génial! La force du signal entre le composant et l'Unité Centrale est bonne.",
   },
   more: {
     tiles: {
@@ -761,6 +765,10 @@ const nl: Dictionary = {
     installStep4: 'Monteer de melder (het grote onderdeel) op de beugel. Lijn de korte uiteinden uit (tegenover de vergrendelingsschroef) en klik de melder op zijn plaats.',
     installStep5: 'Draai de vergrendelingsschroef 90 graden met de klok mee om deze te beveiligen.',
     needHelp: 'HULP NODIG?',
+    connectionSensor: 'Verbinding van Openingsmelder',
+    connectionCamera: 'Verbinding van Camera',
+    goodSignalTitle: 'Goede signaalsterkte',
+    goodSignalText: 'Geweldig! De signaalsterkte tussen het component en de Centrale Eenheid is goed.',
   },
   more: {
     tiles: {

@@ -11,6 +11,7 @@ import {
   Fingerprint,
   Info,
   ScanFace,
+  Wifi,
 } from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import installVideoImage from '../assets/support-renovation-install-video.svg'
@@ -129,9 +130,16 @@ import { DoorIcon } from '../components/icons/Shields'
  * la capture, affichées telles quelles quel que soit le
  * composant démo sélectionné, faute de captures par type),
  * texte d'aide, 5 étapes numérotées à cercles rouges, lien
- * « BESOIN D'AIDE ? » inerte et bouton « SUIVANT » inerte, faute
- * de captures des écrans suivants : aucun composant réellement
- * réactivé dans le store.
+ * « BESOIN D'AIDE ? » inerte, faute de capture de son écran.
+ * SUIVANT mène à l'écran de connexion : RETOUR, barre de
+ * progression (segment rouge d'environ 71 %), sous-titre
+ * dynamique selon le type du composant (« Connexion de Capteur
+ * d'ouverture » / « Connexion de Caméra », gabarits i18n par
+ * type), icône Wi-Fi verte centrée, titre « Bonne puissance du
+ * signal », texte « Génial! … » et bouton « SUIVANT » inerte,
+ * faute de capture de l'écran suivant : aucun composant
+ * réellement réactivé dans le store, le nom saisi reste en
+ * état local.
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
@@ -152,7 +160,7 @@ export function Renovation() {
   const navigate = useNavigate()
   // Écran de gestion si le mode rénovation est déjà actif à l'ouverture.
   const [screen, setScreen] = useState<
-    'manage' | 'guide' | 'activate' | 'activateLocation' | 'activateInstall'
+    'manage' | 'guide' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection'
   >(
     renovation ? 'manage' : 'guide',
   )
@@ -241,11 +249,14 @@ export function Renovation() {
           {screen === 'activate' ||
           screen === 'activateLocation' ||
           screen === 'activateInstall' ||
+          screen === 'activateConnection' ||
           (screen === 'guide' && step > 1 && step !== 5) ? (
             <button
               type="button"
               onClick={() => {
-                if (screen === 'activateInstall') {
+                if (screen === 'activateConnection') {
+                  setScreen('activateInstall')
+                } else if (screen === 'activateInstall') {
                   // Retour à l'emplacement, nom saisi conservé.
                   setScreen('activateLocation')
                 } else if (screen === 'activateLocation') {
@@ -281,6 +292,7 @@ export function Renovation() {
         {(screen === 'activate' ||
           screen === 'activateLocation' ||
           screen === 'activateInstall' ||
+          screen === 'activateConnection' ||
           (screen === 'guide' && step > 1)) && (
           <div className="h-[3px] bg-line">
             <div
@@ -291,7 +303,7 @@ export function Renovation() {
                     ? 'w-[43%]'
                     : screen === 'activateInstall' || step === 4
                       ? 'w-[57%]'
-                      : step === 5
+                      : screen === 'activateConnection' || step === 5
                         ? 'w-[71%]'
                         : 'w-[86%]'
               }`}
@@ -301,26 +313,44 @@ export function Renovation() {
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {screen === 'activateInstall'
-          ? r.installTitle
-          : screen === 'activateLocation'
+        {screen === 'activateConnection'
           ? activateComponent?.kind === 'camera'
-              ? r.whereIsCamera
-              : r.whereIsSensor
-            : screen === 'activate'
-              ? r.selectTitle
-              : screen === 'manage' || step === 1
-                ? r.subtitle
-                : step === 2
-                  ? r.infoTitle
-                  : step === 3
-                    ? r.endDateTitle
-                    : step === 4
-                      ? r.selectTitle
-                      : r.readyTitle}
+            ? r.connectionCamera
+            : r.connectionSensor
+          : screen === 'activateInstall'
+            ? r.installTitle
+            : screen === 'activateLocation'
+              ? activateComponent?.kind === 'camera'
+                ? r.whereIsCamera
+                : r.whereIsSensor
+              : screen === 'activate'
+                ? r.selectTitle
+                : screen === 'manage' || step === 1
+                  ? r.subtitle
+                  : step === 2
+                    ? r.infoTitle
+                    : step === 3
+                      ? r.endDateTitle
+                      : step === 4
+                        ? r.selectTitle
+                        : r.readyTitle}
       </p>
 
-      {screen === 'activateInstall' ? (
+      {screen === 'activateConnection' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mt-[64px] flex justify-center text-[#16a34a]">
+            <Wifi size={72} strokeWidth={1.6} />
+          </div>
+
+          <h2 className="mt-[32px] px-[24px] text-center text-[20px] leading-[26px] font-medium">
+            {r.goodSignalTitle}
+          </h2>
+
+          <p className="mt-[16px] px-[24px] text-center text-[17px] leading-[26px]">
+            {r.goodSignalText}
+          </p>
+        </div>
+      ) : screen === 'activateInstall' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <img
             src={installVideoImage}
@@ -650,6 +680,15 @@ export function Renovation() {
             {r.activateComponent}
           </button>
         </div>
+      ) : screen === 'activateConnection' ? (
+        <button
+          type="button"
+          // Inerte pour le moment, faute de capture de l'écran
+          // suivant : aucun composant réellement réactivé.
+          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+        >
+          {r.next}
+        </button>
       ) : screen === 'activateInstall' ? (
         <div className="flex shrink-0 flex-col px-[16px] pt-[8px] pb-[16px]">
           <button
@@ -661,8 +700,7 @@ export function Renovation() {
           </button>
           <button
             type="button"
-            // Inerte pour le moment, faute de capture de l'écran
-            // suivant : aucun composant réellement réactivé.
+            onClick={() => setScreen('activateConnection')}
             className="mt-[8px] flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
           >
             {r.next}
