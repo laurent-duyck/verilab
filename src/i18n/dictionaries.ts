@@ -210,6 +210,9 @@ const fr = {
     disableLabel: 'DESACTIVER',
     cameraType: 'Caméra',
     sensorType: "Capteur d'ouverture",
+    centralUnitType: 'Unité Centrale',
+    centralUnitCannotDisable:
+      'Ce composant ne peut pas être désactivé, contactez le service client.',
     identificationTitle: 'Identification',
     identificationText: 'Confirmez votre identité via la biométrie. Votre appareil vous demandera de scanner votre visage ou votre empreinte digitale. Ou entrez votre mot de passe pour recevoir un code de vérification.',
     useBiometrics: 'UTILISER LA BIOMÉTRIE',
@@ -750,6 +753,9 @@ const nl: Dictionary = {
     disableLabel: 'UITSCHAKELEN',
     cameraType: 'Camera',
     sensorType: 'Openingsmelder',
+    centralUnitType: 'Centrale Eenheid',
+    centralUnitCannotDisable:
+      'Dit component kan niet worden uitgeschakeld, neem contact op met de klantenservice.',
     identificationTitle: 'Identificatie',
     identificationText: 'Bevestig uw identiteit via biometrie. Uw apparaat zal u vragen uw gezicht of vingerafdruk te scannen. Of voer uw wachtwoord in om een verificatiecode te ontvangen.',
     useBiometrics: 'BIOMETRIE GEBRUIKEN',

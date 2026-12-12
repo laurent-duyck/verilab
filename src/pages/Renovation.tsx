@@ -24,6 +24,7 @@ import dismantlingVideoImage from '../assets/support-renovation-dismantling-vide
 // types n'existe dans Verilab pour le moment.
 import sensorDeviceImage from '../assets/support-renovation-device-sensor.svg'
 import cameraDeviceImage from '../assets/support-renovation-device-camera.svg'
+import centralUnitDeviceImage from '../assets/support-renovation-device-central.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
@@ -737,6 +738,33 @@ export function Renovation() {
                 </li>
               )
             })}
+            {/* Unité Centrale : impossible à mettre en rénovation,
+                ligne non sélectionnable, sans case à cocher, en fin
+                de liste. Nom de pièce générique de la démo et numéro
+                de série fictif, aucune unité centrale démo n'existant
+                encore dans le projet. */}
+            <li className="border-b border-line">
+              <div className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left">
+                <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center">
+                  <img
+                    src={centralUnitDeviceImage}
+                    alt=""
+                    className="h-[56px] w-[40px] object-contain"
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[17px] leading-[22px] font-medium">
+                    {t.cameras.names.living}
+                  </span>
+                  <span className="mt-[2px] block text-[15px] leading-[20px] text-muted">
+                    {'2UCN 7K4P'} - {r.centralUnitType}
+                  </span>
+                  <span className="mt-[2px] block text-[15px] leading-[20px] text-muted">
+                    {r.centralUnitCannotDisable}
+                  </span>
+                </span>
+              </div>
+            </li>
           </ul>
         </div>
       ) : step === 5 ? (
