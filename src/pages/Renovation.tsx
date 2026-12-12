@@ -1,6 +1,17 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Calendar, Camera, Check, ChevronLeft, ChevronRight, Info } from 'lucide-react'
+import {
+  Calendar,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Fingerprint,
+  Info,
+  ScanFace,
+} from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS } from '../store/seed'
@@ -30,16 +41,22 @@ import { DoorIcon } from '../components/icons/Shields'
  * démonstration de Verilab (capteurs d'ouverture du store et caméras,
  * mêmes noms et numéros de série fictifs que dans le reste de l'app),
  * sélection multiple par cases à cocher et bouton « DESACTIVER »
- * désactivé tant qu'aucun composant n'est coché.
+ * désactivé tant qu'aucun composant n'est coché. DESACTIVER ouvre la
+ * modale « Identification » (biométrie ou mot de passe) par-dessus
+ * l'étape 4 assombrie ; « ENTREZ LE MOT DE PASSE » ouvre la modale
+ * mot de passe, dont ANNULER revient à la modale Identification.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
  * DÉMARRER mène à l'étape 2, CONTINUER à l'étape 3, RETOUR revient à
  * l'étape précédente. « SUIVANT » (étape 3, date choisie) mène à
- * l'étape 4. « DESACTIVER » est inerte dans la démo, faute de capture
- * de l'étape suivante du guide : aucun composant n'est réellement
- * désactivé. La date et la sélection restent en état local du guide,
- * sans effet sur le store ni sur l'alarme.
+ * l'étape 4. « UTILISER LA BIOMÉTRIE » et « CONTINUER » (modale mot
+ * de passe, activé dès qu'un caractère est saisi) sont inertes dans
+ * la démo, faute de captures des écrans suivants : aucun composant
+ * n'est réellement désactivé. La date et la sélection restent en
+ * état local du guide, sans effet sur le store ni sur l'alarme ; le
+ * mot de passe tapé reste en état local éphémère de sa modale,
+ * jamais stocké ni envoyé, effacé à la fermeture.
  *
  * Illustration (étape 1) : recadrage exact de la capture de Laurent
  * (échelle, femme en salopette rouge qui peint au rouleau, homme
@@ -59,6 +76,7 @@ export function Renovation() {
   const [endDate, setEndDate] = useState<Date | null>(null)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
+  const [modal, setModal] = useState<'none' | 'identification' | 'password'>('none')
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
@@ -274,12 +292,27 @@ export function Renovation() {
           type="button"
           disabled={selected.length === 0}
           aria-disabled={selected.length === 0}
+          onClick={() => setModal('identification')}
           className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
             selected.length > 0 ? 'active:opacity-80' : 'opacity-40'
           }`}
         >
           {r.disableLabel}
         </button>
+      )}
+
+      {modal === 'identification' && (
+        <IdentificationModal
+          onClose={() => setModal('none')}
+          onEnterPassword={() => setModal('password')}
+        />
+      )}
+
+      {modal === 'password' && (
+        <PasswordModal
+          onClose={() => setModal('none')}
+          onCancel={() => setModal('identification')}
+        />
       )}
 
       {calendarOpen && (
@@ -431,6 +464,170 @@ function EndDateCalendar({
               </button>
             )
           })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Modale « Identification » ouverte par DESACTIVER (étape 4), d'après
+ * la capture de Laurent, en mode clair : panneau centré par-dessus
+ * l'étape 4 assombrie, icônes reconnaissance faciale et empreinte
+ * digitale, texte biométrie, bouton rouge « UTILISER LA BIOMÉTRIE »
+ * (inerte dans la démo, faute de capture de son écran), bouton bordé
+ * « ENTREZ LE MOT DE PASSE » et pied « ANNULER ». ANNULER ou un clic
+ * sur le fond assombri ferme la modale et revient à l'étape 4,
+ * sélection et date conservées.
+ */
+function IdentificationModal({
+  onClose,
+  onEnterPassword,
+}: {
+  onClose: () => void
+  onEnterPassword: () => void
+}) {
+  const { t } = useI18n()
+  const r = t.renovation
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-[16px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={r.identificationTitle}
+        className="w-full max-w-[560px] overflow-hidden rounded-[16px] bg-card text-ink shadow-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="border-b border-line px-[24px] py-[20px] text-center text-[17px] font-medium">
+          {r.identificationTitle}
+        </p>
+
+        <div className="flex items-center justify-center gap-[32px] pt-[36px]">
+          <ScanFace size={56} strokeWidth={1.3} />
+          <Fingerprint size={56} strokeWidth={1.3} />
+        </div>
+
+        <p className="px-[24px] pt-[28px] text-[16px] leading-[24px] text-muted">
+          {r.identificationText}
+        </p>
+
+        <div className="flex flex-col gap-[14px] px-[24px] pt-[28px] pb-[28px]">
+          <button
+            type="button"
+            className="flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+          >
+            {r.useBiometrics}
+          </button>
+          <button
+            type="button"
+            onClick={onEnterPassword}
+            className="flex h-[56px] items-center justify-center rounded-[4px] border border-line bg-card text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+          >
+            {r.enterPassword}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full border-t border-line py-[20px] text-center text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+        >
+          {t.common.cancel}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Modale « Entrez le mot de passe », ouverte depuis la modale
+ * Identification, d'après la capture de Laurent, en mode clair :
+ * champ de saisie masqué avec icône œil pour afficher/masquer, pied
+ * en deux moitiés ANNULER / CONTINUER. ANNULER revient à la modale
+ * Identification ; un clic sur le fond assombri ferme les modales et
+ * revient à l'étape 4. CONTINUER est désactivé tant que le champ est
+ * vide, activé dès qu'un caractère est saisi, mais inerte au clic
+ * dans la démo, faute de capture de l'écran suivant. Le mot de passe
+ * tapé reste en état local éphémère de cette modale : jamais stocké,
+ * jamais envoyé, effacé à la fermeture (démontage du composant).
+ */
+function PasswordModal({
+  onClose,
+  onCancel,
+}: {
+  onClose: () => void
+  onCancel: () => void
+}) {
+  const { t } = useI18n()
+  const r = t.renovation
+  const [password, setPassword] = useState('')
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-[16px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={r.passwordTitle}
+        className="w-full max-w-[560px] overflow-hidden rounded-[16px] bg-card text-ink shadow-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="border-b border-line px-[24px] py-[20px] text-center text-[17px] font-medium">
+          {r.passwordTitle}
+        </p>
+
+        <p className="px-[24px] pt-[24px] text-[16px] leading-[24px] text-muted">
+          {r.passwordIntro}
+        </p>
+
+        <div className="relative mx-[24px] mt-[20px] mb-[28px] border-b border-line">
+          <input
+            type={visible ? 'text' : 'password'}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder={r.passwordPlaceholder}
+            autoComplete="off"
+            className="h-[52px] w-full bg-transparent pr-[44px] text-[16px] text-ink outline-none placeholder:text-muted"
+          />
+          <button
+            type="button"
+            onClick={() => setVisible((prev) => !prev)}
+            aria-label={r.passwordPlaceholder}
+            className="absolute top-1/2 right-0 flex h-[40px] w-[40px] -translate-y-1/2 items-center justify-center text-muted active:opacity-70"
+          >
+            {visible ? (
+              <EyeOff size={22} strokeWidth={1.7} />
+            ) : (
+              <Eye size={22} strokeWidth={1.7} />
+            )}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 border-t border-line">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="py-[20px] text-center text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+          >
+            {t.common.cancel}
+          </button>
+          <button
+            type="button"
+            disabled={password.length === 0}
+            aria-disabled={password.length === 0}
+            className={`border-l border-line py-[20px] text-center text-[16px] font-medium tracking-[0.06em] ${
+              password.length > 0 ? 'text-vivid active:opacity-70' : 'text-muted'
+            }`}
+          >
+            {r.continueLabel}
+          </button>
         </div>
       </div>
     </div>
