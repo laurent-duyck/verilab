@@ -210,6 +210,13 @@ const fr = {
     disableLabel: 'DESACTIVER',
     cameraType: 'Caméra',
     sensorType: "Capteur d'ouverture",
+    identificationTitle: 'Identification',
+    identificationText: 'Confirmez votre identité via la biométrie. Votre appareil vous demandera de scanner votre visage ou votre empreinte digitale. Ou entrez votre mot de passe pour recevoir un code de vérification.',
+    useBiometrics: 'UTILISER LA BIOMÉTRIE',
+    enterPassword: 'ENTREZ LE MOT DE PASSE',
+    passwordTitle: 'Entrez le mot de passe',
+    passwordIntro: 'Entrez votre mot de passe de connexion pour continuer :',
+    passwordPlaceholder: 'Entrez le mot de passe',
   },
   more: {
     tiles: {
@@ -685,6 +692,13 @@ const nl: Dictionary = {
     disableLabel: 'UITSCHAKELEN',
     cameraType: 'Camera',
     sensorType: 'Openingsmelder',
+    identificationTitle: 'Identificatie',
+    identificationText: 'Bevestig uw identiteit via biometrie. Uw apparaat zal u vragen uw gezicht of vingerafdruk te scannen. Of voer uw wachtwoord in om een verificatiecode te ontvangen.',
+    useBiometrics: 'BIOMETRIE GEBRUIKEN',
+    enterPassword: 'VOER HET WACHTWOORD IN',
+    passwordTitle: 'Voer het wachtwoord in',
+    passwordIntro: 'Voer uw aanmeldwachtwoord in om door te gaan:',
+    passwordPlaceholder: 'Voer het wachtwoord in',
   },
   more: {
     tiles: {
