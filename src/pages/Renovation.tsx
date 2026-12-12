@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import renovationImage from '../assets/support-renovation.svg'
 import installVideoImage from '../assets/support-renovation-install-video.svg'
+import dismantlingVideoImage from '../assets/support-renovation-dismantling-video.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
@@ -75,8 +76,21 @@ import { DoorIcon } from '../components/icons/Shields'
  * « SUIVANT » (étape 5) ouvre la modale « N'oubliez pas » ; son
  * « J'AI COMPRIS », activé une fois la case cochée, ferme la modale
  * et mène à l'étape 6, dont RETOUR revient à l'étape 5. Le clic sur
- * un composant de l'étape 6 (chevron rouge) est inerte, faute de
- * capture des instructions de démontage. « SUIVANT » (étape 6)
+ * un composant de l'étape 6 (chevron rouge) mène à l'écran
+ * « Démonter composant » : titre centré seul en haut, ni RETOUR ni
+ * FERMER en haut, pas de barre de progression, zone vidéo YouTube
+ * recadrée de la capture affichée comme image (aucune vraie vidéo
+ * externe chargée, clic inerte ; vidéo et instructions du
+ * détecteur de la capture, uniquement pour les portes et
+ * fenêtres : l'écran ne s'ouvre que pour les capteurs
+ * d'ouverture de Verilab, le clic sur une caméra à l'étape 6
+ * reste inerte en attendant les instructions caméras que Laurent
+ * enverra plus tard), texte
+ * d'introduction, 7 étapes numérotées à cercles rouges et bouton
+ * rouge « FERMER » en bas, qui revient à l'étape 6, état du guide
+ * conservé. Cela vaut aussi quand l'étape 6 est atteinte depuis
+ * « VOIR LES INSTRUCTIONS DE DÉMONTAGE » de l'écran de gestion.
+ * « SUIVANT » (étape 6)
  * active le mode rénovation dans le store démo (composants cochés
  * à l'étape 4, date de fin de l'étape 3) et retourne à l'Accueil,
  * où une bannière d'alerte jaune fixe, juste au-dessus de la barre
@@ -131,6 +145,9 @@ import { DoorIcon } from '../components/icons/Shields'
  * composant démo sélectionné, faute de captures par type),
  * texte d'aide, 5 étapes numérotées à cercles rouges, lien
  * « BESOIN D'AIDE ? » inerte, faute de capture de son écran.
+ * Ces instructions de remontage sont elles aussi uniquement
+ * celles des portes et fenêtres ; les instructions de remontage
+ * caméras viendront plus tard, cet écran n'est pas modifié ici.
  * SUIVANT mène à l'écran de connexion : RETOUR, barre de
  * progression (segment rouge d'environ 71 %), sous-titre
  * dynamique selon le type du composant (« Connexion de Capteur
@@ -198,7 +215,7 @@ export function Renovation() {
   // Écran de gestion si le mode rénovation est déjà actif à l'ouverture,
   // sauf écran initial demandé depuis la bannière.
   const [screen, setScreen] = useState<
-    'manage' | 'guide' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection' | 'activateDone'
+    'manage' | 'guide' | 'dismantling' | 'activate' | 'activateLocation' | 'activateInstall' | 'activateConnection' | 'activateDone'
   >(
     initialFlow === 'activate'
       ? 'activate'
@@ -240,6 +257,15 @@ export function Renovation() {
     r.installStep3,
     r.installStep4,
     r.installStep5,
+  ]
+  const dismantleSteps = [
+    r.dismantleStep1,
+    r.dismantleStep2,
+    r.dismantleStep3,
+    r.dismantleStep4,
+    r.dismantleStep5,
+    r.dismantleStep6,
+    r.dismantleStep7,
   ]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
@@ -349,8 +375,10 @@ export function Renovation() {
           ) : (
             <span />
           )}
-          <h1 className="text-center text-[17px] leading-[20px] font-medium">{r.title}</h1>
-          {screen === 'activateDone' ? (
+          <h1 className="text-center text-[17px] leading-[20px] font-medium">
+            {screen === 'dismantling' ? r.dismantleTitle : r.title}
+          </h1>
+          {screen === 'activateDone' || screen === 'dismantling' ? (
             <span />
           ) : (
             <Link
@@ -387,8 +415,9 @@ export function Renovation() {
         )}
       </header>
 
-      <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {screen === 'activateDone'
+      {screen !== 'dismantling' && (
+        <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
+          {screen === 'activateDone'
           ? r.reinstallDoneTitle
           : screen === 'activateConnection'
           ? activateComponent?.kind === 'camera'
@@ -411,9 +440,36 @@ export function Renovation() {
                       : step === 4
                         ? r.selectTitle
                         : r.readyTitle}
-      </p>
+        </p>
+      )}
 
-      {screen === 'activateDone' ? (
+      {screen === 'dismantling' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <img
+            src={dismantlingVideoImage}
+            alt=""
+            className="w-full shrink-0 object-contain"
+          />
+
+          <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
+            {r.dismantleIntro}
+          </p>
+
+          <ol className="mt-[12px]">
+            {dismantleSteps.map((dismantleStep, index) => (
+              <li
+                key={dismantleStep}
+                className="flex gap-[16px] border-b border-line px-[24px] py-[18px]"
+              >
+                <span className="flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-vivid text-[15px] font-medium text-white">
+                  {index + 1}
+                </span>
+                <span className="text-[17px] leading-[26px]">{dismantleStep}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : screen === 'activateDone' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mt-[48px] flex justify-center">
             <span className="flex h-[96px] w-[96px] items-center justify-center rounded-full bg-[#16a34a] text-white">
@@ -695,7 +751,18 @@ export function Renovation() {
           <ul className="mt-[12px]">
             {selectedComponents.map((component) => (
               <li key={component.id} className="border-b border-line">
-                <div className="flex w-full items-center gap-[16px] px-[24px] py-[18px]">
+                <button
+                  type="button"
+                  // Instructions de démontage uniquement pour les
+                  // portes et fenêtres : le clic sur une caméra
+                  // reste inerte en attendant ses instructions.
+                  disabled={component.kind !== 'sensor'}
+                  aria-disabled={component.kind !== 'sensor'}
+                  onClick={() => setScreen('dismantling')}
+                  className={`flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left ${
+                    component.kind === 'sensor' ? 'active:opacity-70' : ''
+                  }`}
+                >
                   <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
                     {component.kind === 'camera' ? (
                       <Camera size={34} strokeWidth={1.4} />
@@ -712,7 +779,7 @@ export function Renovation() {
                     </span>
                   </span>
                   <ChevronRight size={24} strokeWidth={1.7} className="shrink-0 text-vivid" />
-                </div>
+                </button>
               </li>
             ))}
           </ul>
@@ -729,7 +796,15 @@ export function Renovation() {
         </div>
       )}
 
-      {screen === 'manage' ? (
+      {screen === 'dismantling' ? (
+        <button
+          type="button"
+          onClick={() => setScreen('guide')}
+          className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+        >
+          {t.common.close}
+        </button>
+      ) : screen === 'manage' ? (
         <div className="flex shrink-0 flex-col px-[16px] pt-[20px] pb-[16px]">
           <button
             type="button"
