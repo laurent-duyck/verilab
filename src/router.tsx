@@ -12,6 +12,7 @@ import { DoorsWindows } from './pages/DoorsWindows'
 import { Climate } from './pages/Climate'
 import { Support } from './pages/Support'
 import { Renovation } from './pages/Renovation'
+import { RenovationActive } from './pages/RenovationActive'
 import { VideoGuides } from './pages/VideoGuides'
 import { More } from './pages/More'
 import { Users } from './pages/Users'
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'mode-renovation-actif', element: <RenovationActive /> },
       { path: 'reorganiser', element: <Rearrange /> },
       { path: 'cameras', element: <Cameras /> },
       { path: 'cameras/galerie', element: <Gallery /> },
