@@ -83,6 +83,24 @@ import { DoorIcon } from '../components/icons/Shields'
  * n'ayant pas été précisée. Aucun composant n'est retiré des
  * autres pages. La date et la sélection restent en
  * état local du guide jusqu'à cette activation ; le
+ *
+ * Si le mode rénovation est déjà actif quand la personne rouvre le
+ * guide depuis la carte « Rénover » de Support, l'écran d'arrivée
+ * est l'écran de gestion « Move Renovation » (pas de RETOUR, pas de
+ * barre de progression, pas d'encadré Attention) : même illustration
+ * et même texte qu'à l'étape 1, puis quatre actions. Interprétations
+ * à confirmer par Laurent : « VOIR LES INSTRUCTIONS DE DÉMONTAGE »
+ * mène à l'étape 6 avec les seuls composants désactivés du mode
+ * actif (RETOUR et SUIVANT reviennent alors à l'écran de gestion) ;
+ * « CHANGER DATE DE FIN » mène à l'étape 3 et ouvre directement le
+ * calendrier, date actuelle présélectionnée ; choisir une date le
+ * referme, et SUIVANT met à jour la date du mode actif puis
+ * revient à l'écran de gestion ; « DÉSACTIVER UN AUTRE COMPOSANT »
+ * mène à l'étape 4 avec TOUS les composants de Verilab affichés,
+ * ceux déjà désactivés du mode actif cochés, et le parcours existant
+ * (identification, étapes 5 et 6) met à jour le mode actif avec la
+ * sélection résultante ; « ACTIVER LE COMPOSANT » est inerte, faute
+ * de capture de son écran.
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
  *
@@ -99,12 +117,22 @@ import { DoorIcon } from '../components/icons/Shields'
 export function Renovation() {
   const { t } = useI18n()
   const r = t.renovation
-  const { sensors, sensorNames, activateRenovation } = useDemo()
+  const { sensors, sensorNames, renovation, activateRenovation } = useDemo()
   const navigate = useNavigate()
+  // Écran de gestion si le mode rénovation est déjà actif à l'ouverture.
+  const [screen, setScreen] = useState<'manage' | 'guide'>(
+    renovation ? 'manage' : 'guide',
+  )
+  // Parcours lancé depuis l'écran de gestion, pour les retours.
+  const [manageFlow, setManageFlow] = useState<
+    'none' | 'instructions' | 'changeDate' | 'disableAnother'
+  >('none')
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1)
-  const [endDate, setEndDate] = useState<Date | null>(null)
+  const [endDate, setEndDate] = useState<Date | null>(() =>
+    renovation?.endDate ? new Date(renovation.endDate) : null,
+  )
   const [calendarOpen, setCalendarOpen] = useState(false)
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<string[]>(() => renovation?.componentIds ?? [])
   const [modal, setModal] = useState<'none' | 'identification' | 'password'>('none')
   const [reminderOpen, setReminderOpen] = useState(false)
   const [reminderChecked, setReminderChecked] = useState(false)
@@ -140,6 +168,11 @@ export function Renovation() {
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     )
 
+  const openManage = () => {
+    setManageFlow('none')
+    setScreen('manage')
+  }
+
   const locale = t.time.locale
   const formattedEndDate = endDate
     ? new Intl.DateTimeFormat(locale, {
@@ -153,12 +186,20 @@ export function Renovation() {
     <div className="pt-safe pb-safe mx-auto flex h-dvh max-w-[600px] flex-col bg-bg text-ink">
       <header className="border-b border-line bg-card">
         <div className="grid h-[56px] grid-cols-[1fr_auto_1fr] items-center px-[16px]">
-          {step > 1 && step !== 5 ? (
+          {screen === 'guide' && step > 1 && step !== 5 ? (
             <button
               type="button"
-              onClick={() =>
-                setStep(step === 6 ? 5 : step === 4 ? 3 : step === 3 ? 2 : 1)
-              }
+              onClick={() => {
+                if (
+                  (manageFlow === 'instructions' && step === 6) ||
+                  (manageFlow === 'changeDate' && step === 3) ||
+                  (manageFlow === 'disableAnother' && step === 4)
+                ) {
+                  openManage()
+                } else {
+                  setStep(step === 6 ? 5 : step === 4 ? 3 : step === 3 ? 2 : 1)
+                }
+              }}
               className="justify-self-start text-[16px] font-medium tracking-[0.02em] text-vivid active:opacity-70"
             >
               {r.back}
@@ -174,7 +215,7 @@ export function Renovation() {
             {t.common.close}
           </Link>
         </div>
-        {step > 1 && (
+        {screen === 'guide' && step > 1 && (
           <div className="h-[3px] bg-line">
             <div
               className={`h-full bg-vivid ${
@@ -194,7 +235,7 @@ export function Renovation() {
       </header>
 
       <p className="border-b border-line bg-card px-[16px] py-[14px] text-center text-[16px] font-medium">
-        {step === 1
+        {screen === 'manage' || step === 1
           ? r.subtitle
           : step === 2
             ? r.infoTitle
@@ -205,7 +246,13 @@ export function Renovation() {
                 : r.readyTitle}
       </p>
 
-      {step === 1 ? (
+      {screen === 'manage' ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <img src={renovationImage} alt="" className="w-full shrink-0 object-contain" />
+
+          <p className="mt-[24px] px-[24px] text-[17px] leading-[26px] text-muted">{r.intro}</p>
+        </div>
+      ) : step === 1 ? (
         <>
           <img src={renovationImage} alt="" className="w-full shrink-0 object-contain" />
 
@@ -350,7 +397,7 @@ export function Renovation() {
         </div>
       )}
 
-      {step < 3 && (
+      {screen === 'guide' && step < 3 && (
         <div className="mx-[16px] shrink-0 border-l-[3px] border-vivid bg-card px-[16px] py-[14px] shadow-card">
           <p className="flex items-center gap-[8px] text-[16px] font-medium">
             <Info size={20} strokeWidth={1.7} />
@@ -360,7 +407,62 @@ export function Renovation() {
         </div>
       )}
 
-      {step === 1 ? (
+      {screen === 'manage' ? (
+        <div className="flex shrink-0 flex-col px-[16px] pt-[20px] pb-[16px]">
+          <button
+            type="button"
+            onClick={() => {
+              // Liste des seuls composants désactivés du mode actif.
+              setSelected(renovation?.componentIds ?? [])
+              setManageFlow('instructions')
+              setStep(6)
+              setScreen('guide')
+            }}
+            className="py-[10px] text-center text-[15px] font-medium tracking-[0.06em] active:opacity-70"
+          >
+            {r.viewDismantlingInstructions}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEndDate(renovation?.endDate ? new Date(renovation.endDate) : null)
+              setManageFlow('changeDate')
+              setStep(3)
+              setScreen('guide')
+              // Le calendrier s'ouvre directement, date actuelle
+              // présélectionnée, pour modifier la date de fin.
+              setCalendarOpen(true)
+            }}
+            className="mt-[14px] flex h-[56px] items-center justify-center rounded-[4px] border border-line bg-card text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+          >
+            {r.changeEndDate}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              // Étape 4 avec TOUS les composants de Verilab affichés ;
+              // ceux déjà désactivés du mode actif apparaissent cochés,
+              // de façon à pouvoir en ajouter d'autres.
+              setSelected(renovation?.componentIds ?? [])
+              setEndDate(renovation?.endDate ? new Date(renovation.endDate) : null)
+              setManageFlow('disableAnother')
+              setStep(4)
+              setScreen('guide')
+            }}
+            className="mt-[14px] flex h-[56px] items-center justify-center rounded-[4px] border border-line bg-card text-[16px] font-medium tracking-[0.06em] active:opacity-70"
+          >
+            {r.disableAnotherComponent}
+          </button>
+          <button
+            type="button"
+            // Inerte pour le moment, faute de capture de l'écran de
+            // réactivation : aucun écran ni fin de mode inventés.
+            className="mt-[14px] flex h-[56px] items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
+          >
+            {r.activateComponent}
+          </button>
+        </div>
+      ) : step === 1 ? (
         <button
           type="button"
           onClick={() => setStep(2)}
@@ -381,7 +483,19 @@ export function Renovation() {
           type="button"
           disabled={!endDate}
           aria-disabled={!endDate}
-          onClick={() => setStep(4)}
+          onClick={() => {
+            if (manageFlow === 'changeDate' && renovation && endDate) {
+              // Met à jour la date du mode actif, composants inchangés,
+              // puis retour à l'écran de gestion (interprétation).
+              activateRenovation({
+                componentIds: renovation.componentIds,
+                endDate: endDate.toISOString(),
+              })
+              openManage()
+            } else {
+              setStep(4)
+            }
+          }}
           className={`mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white ${
             endDate ? 'active:opacity-80' : 'opacity-40'
           }`}
@@ -412,6 +526,12 @@ export function Renovation() {
         <button
           type="button"
           onClick={() => {
+            if (manageFlow === 'instructions') {
+              // Consultation depuis l'écran de gestion : retour à
+              // celui-ci, mode actif inchangé (interprétation).
+              openManage()
+              return
+            }
             // Fin du guide : active le mode rénovation dans le store
             // démo (composants cochés à l'étape 4, date de fin de
             // l'étape 3) et retourne à l'Accueil, où la bannière

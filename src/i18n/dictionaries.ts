@@ -230,6 +230,10 @@ const fr = {
     alertTitleOne: '1 alerte',
     alertTitleMany: '{count} alertes',
     alertMore: 'Cliquez pour en voir plus',
+    viewDismantlingInstructions: 'VOIR LES INSTRUCTIONS DE DÉMONTAGE',
+    changeEndDate: 'CHANGER DATE DE FIN',
+    disableAnotherComponent: 'DÉSACTIVER UN AUTRE COMPOSANT',
+    activateComponent: 'ACTIVER LE COMPOSANT',
   },
   more: {
     tiles: {
@@ -725,6 +729,10 @@ const nl: Dictionary = {
     alertTitleOne: '1 melding',
     alertTitleMany: '{count} meldingen',
     alertMore: 'Klik om meer te zien',
+    viewDismantlingInstructions: 'DEMONTAGE-INSTRUCTIES BEKIJKEN',
+    changeEndDate: 'EINDDATUM WIJZIGEN',
+    disableAnotherComponent: 'NOG EEN COMPONENT UITSCHAKELEN',
+    activateComponent: 'COMPONENT ACTIVEREN',
   },
   more: {
     tiles: {
