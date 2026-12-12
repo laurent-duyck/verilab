@@ -193,6 +193,14 @@ const fr = {
     attentionTitle: 'Attention',
     attentionText: 'Attention : si vous effectuez une rénovation majeure, merci de contacter notre service client.',
     start: 'DÉMARRER',
+    back: 'RETOUR',
+    infoTitle: 'Information importante',
+    infoIntro: 'Il est important de suivre attentivement les instructions de ce guide.',
+    bullet1: 'Ne retirez pas les piles lors du démontage des composants.',
+    bullet2: "Marquez toujours les composants et les supports muraux pour vous assurer qu'ils ne sont pas mélangés.",
+    bullet3: "Si possible, utilisez les mêmes trous de perçage lors de la réinstallation du composant. Si cela échoue, percez de nouveaux trous aussi près que possible de l'emplacement d'origine.",
+    bullet4: "Si de l'adhésif est utilisé au lieu de vis, veuillez contacter le service client.",
+    continueLabel: 'CONTINUER',
   },
   more: {
     tiles: {
@@ -651,6 +659,14 @@ const nl: Dictionary = {
     attentionTitle: 'Let op',
     attentionText: 'Let op: als u een grote renovatie uitvoert, neem dan contact op met onze klantendienst.',
     start: 'STARTEN',
+    back: 'TERUG',
+    infoTitle: 'Belangrijke informatie',
+    infoIntro: 'Het is belangrijk om de instructies van deze gids aandachtig te volgen.',
+    bullet1: 'Verwijder de batterijen niet bij het demonteren van de componenten.',
+    bullet2: 'Markeer altijd de componenten en de muurbeugels om er zeker van te zijn dat ze niet worden verwisseld.',
+    bullet3: 'Gebruik indien mogelijk dezelfde boorgaten bij het opnieuw installeren van het component. Als dat niet lukt, boor dan nieuwe gaten zo dicht mogelijk bij de oorspronkelijke plaats.',
+    bullet4: 'Als er lijm wordt gebruikt in plaats van schroeven, neem dan contact op met de klantendienst.',
+    continueLabel: 'DOORGAAN',
   },
   more: {
     tiles: {
