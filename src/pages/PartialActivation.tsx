@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { CircleHelp } from 'lucide-react'
 import { useI18n } from '../i18n/I18nProvider'
 import { useDemo } from '../store/demoStore'
-import type { SensorId } from '../store/seed'
+import { CAMERAS, type CameraId, type SensorId } from '../store/seed'
 import { ShieldHalf } from '../components/icons/Shields'
 
 /**
@@ -11,9 +11,13 @@ import { ShieldHalf } from '../components/icons/Shields'
  * l'app d'origine envoyée par Laurent, converti en mode clair comme le
  * reste du projet. Plein écran, sans barre de navigation du bas.
  *
- * La liste affiche uniquement les capteurs d'ouverture portes et
- * fenêtres de la démo Verilab (mêmes noms que dans le reste de l'app,
- * noms personnalisés compris), tous actifs par défaut. Chaque
+ * La liste affiche les capteurs d'ouverture portes et fenêtres de la
+ * démo Verilab (mêmes noms que dans le reste de l'app, noms
+ * personnalisés compris), tous actifs par défaut, puis les caméras
+ * démo (salon, cuisine, jardin), désactivées par défaut : le texte
+ * de la page suggère d'activer les détecteurs protégeant les portes
+ * et fenêtres extérieures et de désactiver tous les autres
+ * dispositifs. Chaque
  * interrupteur active ou non le composant pendant l'activation
  * partielle. SAUVEGARDER est grisé tant qu'aucun interrupteur n'a
  * changé ; il enregistre alors la sélection dans le store démo (en
@@ -25,19 +29,27 @@ export function PartialActivation() {
   const { t } = useI18n()
   const { sensors, sensorNames, partialActivation, setPartialActivation } = useDemo()
   const navigate = useNavigate()
-  const [active, setActive] = useState<SensorId[]>(partialActivation)
+  const [activeSensors, setActiveSensors] = useState<SensorId[]>(partialActivation.sensors)
+  const [activeCameras, setActiveCameras] = useState<CameraId[]>(partialActivation.cameras)
 
   const dirty =
-    active.length !== partialActivation.length ||
-    active.some((id) => !partialActivation.includes(id))
+    activeSensors.length !== partialActivation.sensors.length ||
+    activeSensors.some((id) => !partialActivation.sensors.includes(id)) ||
+    activeCameras.length !== partialActivation.cameras.length ||
+    activeCameras.some((id) => !partialActivation.cameras.includes(id))
 
-  const toggle = (id: SensorId) =>
-    setActive((current) =>
+  const toggleSensor = (id: SensorId) =>
+    setActiveSensors((current) =>
+      current.includes(id) ? current.filter((other) => other !== id) : [...current, id],
+    )
+
+  const toggleCamera = (id: CameraId) =>
+    setActiveCameras((current) =>
       current.includes(id) ? current.filter((other) => other !== id) : [...current, id],
     )
 
   const save = () => {
-    setPartialActivation(active)
+    setPartialActivation({ sensors: activeSensors, cameras: activeCameras })
     navigate('/support')
   }
 
@@ -73,7 +85,7 @@ export function PartialActivation() {
 
         <ul className="mt-[22px] border-t border-line">
           {sensors.map((sensor) => {
-            const isActive = active.includes(sensor.id)
+            const isActive = activeSensors.includes(sensor.id)
             const name = sensorNames[sensor.id] ?? t.doorsWindows.sensors[sensor.id]
             return (
               <li
@@ -91,7 +103,40 @@ export function PartialActivation() {
                   role="switch"
                   aria-checked={isActive}
                   aria-label={`${t.renovation.sensorType} — ${name}`}
-                  onClick={() => toggle(sensor.id)}
+                  onClick={() => toggleSensor(sensor.id)}
+                  className={`relative h-[32px] w-[52px] shrink-0 rounded-full transition-colors ${
+                    isActive ? 'bg-[#16a34a]' : 'bg-line'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-[2px] h-[28px] w-[28px] rounded-full bg-card shadow-card transition-all ${
+                      isActive ? 'left-[22px]' : 'left-[2px]'
+                    }`}
+                  />
+                </button>
+              </li>
+            )
+          })}
+          {CAMERAS.map((cameraId) => {
+            const isActive = activeCameras.includes(cameraId)
+            const name = t.cameras.names[cameraId]
+            return (
+              <li
+                key={`camera-${cameraId}`}
+                className="flex items-center gap-[12px] border-b border-line px-[16px] py-[13px]"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-[16px] leading-[20px] font-medium">
+                    {t.renovation.cameraType}
+                  </p>
+                  <p className="mt-[2px] text-[14px] leading-[18px] text-muted">{name}</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isActive}
+                  aria-label={`${t.renovation.cameraType} — ${name}`}
+                  onClick={() => toggleCamera(cameraId)}
                   className={`relative h-[32px] w-[52px] shrink-0 rounded-full transition-colors ${
                     isActive ? 'bg-[#16a34a]' : 'bg-line'
                   }`}

@@ -20,8 +20,12 @@ type State = ReturnType<typeof createSeed> & {
   sensorNames: Partial<Record<SensorId, string>>
   /** Mode rénovation actif, ou null. En mémoire seulement, comme le reste de la démo. */
   renovation: RenovationMode | null
-  /** Capteurs actifs pendant l'activation partielle. En mémoire seulement. */
-  partialActivation: SensorId[]
+  /**
+   * Composants actifs pendant l'activation partielle : capteurs
+   * d'ouverture et caméras, identifiants distincts car un capteur et
+   * une caméra peuvent partager le même nom de pièce. En mémoire seulement.
+   */
+  partialActivation: { sensors: SensorId[]; cameras: CameraId[] }
 }
 
 type Action =
@@ -36,7 +40,7 @@ type Action =
   | { type: 'RENAME_SENSOR'; id: SensorId; name: string }
   | { type: 'TAKE_PHOTO'; camera: CameraId; at: number }
   | { type: 'ACTIVATE_RENOVATION'; renovation: RenovationMode | null }
-  | { type: 'SET_PARTIAL_ACTIVATION'; sensorIds: SensorId[] }
+  | { type: 'SET_PARTIAL_ACTIVATION'; selection: { sensors: SensorId[]; cameras: CameraId[] } }
 
 const PENDING_MS = 1500
 
@@ -65,7 +69,7 @@ function reducer(state: State, action: Action): State {
     case 'ACTIVATE_RENOVATION':
       return { ...state, renovation: action.renovation }
     case 'SET_PARTIAL_ACTIVATION':
-      return { ...state, partialActivation: action.sensorIds }
+      return { ...state, partialActivation: action.selection }
     case 'TAKE_PHOTO': {
       const event: HistoryEvent = { id: `photo-${action.at}`, type: 'photo', at: action.at, by: action.camera }
       return { ...state, events: [event, ...state.events] }
@@ -108,8 +112,8 @@ type DemoContext = State & {
    * En mémoire seulement.
    */
   activateRenovation: (renovation: RenovationMode | null) => void
-  /** Enregistre les capteurs actifs en activation partielle. En mémoire seulement. */
-  setPartialActivation: (sensorIds: SensorId[]) => void
+  /** Enregistre les composants actifs en activation partielle. En mémoire seulement. */
+  setPartialActivation: (selection: { sensors: SensorId[]; cameras: CameraId[] }) => void
 }
 
 const Ctx = createContext<DemoContext | null>(null)
@@ -126,8 +130,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       sensorNames: {},
       renovation: null,
       // Tous les capteurs d'ouverture sont actifs par défaut, comme sur
-      // la capture des paramètres d'activation partielle.
-      partialActivation: seed.sensors.map((sensor) => sensor.id),
+      // la capture des paramètres d'activation partielle ; les caméras
+      // sont désactivées par défaut, le texte de la page suggérant
+      // d'activer les détecteurs des portes et fenêtres extérieures et
+      // de désactiver tous les autres dispositifs.
+      partialActivation: { sensors: seed.sensors.map((sensor) => sensor.id), cameras: [] },
     }
   })
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -149,7 +156,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       setHomeLayout: (layout: HomeLayout) => dispatch({ type: 'SET_HOME_LAYOUT', layout }),
       renameSensor: (id: SensorId, name: string) => dispatch({ type: 'RENAME_SENSOR', id, name }),
       activateRenovation: (renovation: RenovationMode | null) => dispatch({ type: 'ACTIVATE_RENOVATION', renovation }),
-      setPartialActivation: (sensorIds: SensorId[]) => dispatch({ type: 'SET_PARTIAL_ACTIVATION', sensorIds }),
+      setPartialActivation: (selection: { sensors: SensorId[]; cameras: CameraId[] }) => dispatch({ type: 'SET_PARTIAL_ACTIVATION', selection }),
     }),
     [],
   )
