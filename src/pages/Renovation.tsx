@@ -18,9 +18,11 @@ import installVideoImage from '../assets/support-renovation-install-video.svg'
 import dismantlingVideoImage from '../assets/support-renovation-dismantling-video.svg'
 import cameraDismantlingVideoImage from '../assets/support-renovation-camera-dismantling-video.svg'
 import cameraInstallImage from '../assets/support-renovation-camera-install.svg'
+import voicePadDismantlingVideoImage from '../assets/support-renovation-voicepad-dismantling-video.svg'
+import voicePadInstallImage from '../assets/support-renovation-voicepad-install.svg'
 // Illustrations d'appareils recadrées des captures de Laurent, détourées
 // pour le mode clair : détecteur de chocs pour les capteurs d'ouverture
-// portes et fenêtres, caméra pour les caméras. Les illustrations
+// portes et fenêtres, VoicePad pour le clavier, caméra pour les caméras. Les illustrations
 // détecteur de fumée et serrure connectée sont dans les assets
 // (support-renovation-device-smoke.svg / -device-lock.svg), prêtes à
 // l'emploi, mais pas encore affichées : aucun composant démo de ces
@@ -28,6 +30,7 @@ import cameraInstallImage from '../assets/support-renovation-camera-install.svg'
 import sensorDeviceImage from '../assets/support-renovation-device-sensor.svg'
 import cameraDeviceImage from '../assets/support-renovation-device-camera.svg'
 import centralUnitDeviceImage from '../assets/support-renovation-device-central.svg'
+import voicePadDeviceImage from '../assets/support-renovation-device-voicepad.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
@@ -264,7 +267,9 @@ export function Renovation() {
   const [activateName, setActivateName] = useState('')
   // Instructions de démontage : variante selon le type cliqué à
   // l'étape 6 (portes et fenêtres, ou caméra).
-  const [dismantlingKind, setDismantlingKind] = useState<'sensor' | 'camera'>('sensor')
+  const [dismantlingKind, setDismantlingKind] = useState<
+    'sensor' | 'camera' | 'voicepad'
+  >('sensor')
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
   const installSteps = [
     r.installStep1,
@@ -288,6 +293,22 @@ export function Renovation() {
     r.installCameraStep3,
     r.installCameraStep4,
   ]
+  const voicePadInstallSteps = [
+    r.installVoicePadStep1,
+    r.installVoicePadStep2,
+    r.installVoicePadStep3,
+    r.installVoicePadStep4,
+    r.installVoicePadStep5,
+    r.installVoicePadStep6,
+  ]
+  const voicePadDismantleSteps = [
+    r.dismantleVoicePadStep1,
+    r.dismantleVoicePadStep2,
+    r.dismantleVoicePadStep3,
+    r.dismantleVoicePadStep4,
+    r.dismantleVoicePadStep5,
+    r.dismantleVoicePadStep6,
+  ]
   const cameraDismantleSteps = [
     r.dismantleCameraStep1,
     r.dismantleCameraStep2,
@@ -298,8 +319,14 @@ export function Renovation() {
   ]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
-  // d'ouverture du store (noms personnalisés éventuels compris) et
-  // caméras, avec leurs numéros de série fictifs.
+  // d'ouverture du store (noms personnalisés éventuels compris),
+  // VoicePad démo et caméras, avec leurs numéros de série fictifs.
+  const deviceImage = (kind: 'sensor' | 'camera' | 'voicepad') =>
+    kind === 'camera'
+      ? cameraDeviceImage
+      : kind === 'voicepad'
+        ? voicePadDeviceImage
+        : sensorDeviceImage
   const components = [
     ...sensors.map((sensor) => ({
       id: `sensor-${sensor.id}`,
@@ -308,6 +335,18 @@ export function Renovation() {
       type: r.sensorType,
       kind: 'sensor' as const,
     })),
+    // VoicePad (clavier) démo : nom de pièce générique et numéro de
+    // série fictif, aucun VoicePad démo n'existant encore dans le
+    // projet. Placé entre les capteurs et les caméras, comme sur la
+    // capture d'illustrations de Laurent ; l'Unité Centrale reste en
+    // fin de liste, non désactivable.
+    {
+      id: 'voicepad-entrance',
+      name: r.voicePadName,
+      serial: '2VP9 K7M3',
+      type: r.voicePadType,
+      kind: 'voicepad' as const,
+    },
     ...CAMERAS.map((id) => ({
       id: `camera-${id}`,
       name: t.cameras.names[id],
@@ -451,13 +490,17 @@ export function Renovation() {
           : screen === 'activateConnection'
           ? activateComponent?.kind === 'camera'
             ? r.connectionCamera
-            : r.connectionSensor
+            : activateComponent?.kind === 'voicepad'
+              ? r.connectionVoicePad
+              : r.connectionSensor
           : screen === 'activateInstall'
             ? r.installTitle
             : screen === 'activateLocation'
               ? activateComponent?.kind === 'camera'
                 ? r.whereIsCamera
-                : r.whereIsSensor
+                : activateComponent?.kind === 'voicepad'
+                  ? r.whereIsVoicePad
+                  : r.whereIsSensor
               : screen === 'activate'
                 ? r.selectTitle
                 : screen === 'manage' || step === 1
@@ -478,7 +521,9 @@ export function Renovation() {
             src={
               dismantlingKind === 'camera'
                 ? cameraDismantlingVideoImage
-                : dismantlingVideoImage
+                : dismantlingKind === 'voicepad'
+                  ? voicePadDismantlingVideoImage
+                  : dismantlingVideoImage
             }
             alt=""
             className="w-full shrink-0 object-contain"
@@ -493,7 +538,9 @@ export function Renovation() {
           <ol className="mt-[12px]">
             {(dismantlingKind === 'camera'
               ? cameraDismantleSteps
-              : dismantleSteps
+              : dismantlingKind === 'voicepad'
+                ? voicePadDismantleSteps
+                : dismantleSteps
             ).map((dismantleStep, index) => (
               <li
                 key={dismantleStep}
@@ -525,7 +572,9 @@ export function Renovation() {
               <span>
                 {activateComponent?.kind === 'camera'
                   ? r.reinstalledCamera
-                  : r.reinstalledSensor}
+                  : activateComponent?.kind === 'voicepad'
+                    ? r.reinstalledVoicePad
+                    : r.reinstalledSensor}
               </span>
             </p>
             <p className="flex items-center gap-[12px] border-t border-line px-[16px] py-[18px] text-[16px] leading-[22px]">
@@ -558,13 +607,15 @@ export function Renovation() {
             src={
               activateComponent?.kind === 'camera'
                 ? cameraInstallImage
-                : installVideoImage
+                : activateComponent?.kind === 'voicepad'
+                  ? voicePadInstallImage
+                  : installVideoImage
             }
             alt=""
             className="w-full shrink-0 object-contain"
           />
 
-          {activateComponent?.kind === 'camera' ? (
+              {activateComponent?.kind === 'camera' ? (
             <div className="flex gap-[16px] border-b border-line px-[24px] py-[18px]">
               <TriangleAlert
                 size={32}
@@ -580,7 +631,7 @@ export function Renovation() {
                 </p>
               </div>
             </div>
-          ) : (
+          ) : activateComponent?.kind === 'voicepad' ? null : (
             <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
               {r.installHelpText}
             </p>
@@ -589,7 +640,9 @@ export function Renovation() {
           <ol className="mt-[12px]">
             {(activateComponent?.kind === 'camera'
               ? cameraInstallSteps
-              : installSteps
+              : activateComponent?.kind === 'voicepad'
+                ? voicePadInstallSteps
+                : installSteps
             ).map((installStep, index) => (
               <li
                 key={installStep}
@@ -608,11 +661,7 @@ export function Renovation() {
           <div className="mt-[36px] flex justify-center text-ink">
             <span className="flex h-[120px] w-[80px] items-center justify-center">
               <img
-                src={
-                  activateComponent?.kind === 'camera'
-                    ? cameraDeviceImage
-                    : sensorDeviceImage
-                }
+                src={deviceImage(activateComponent?.kind ?? 'sensor')}
                 alt=""
                 className="h-[120px] w-[80px] object-contain"
               />
@@ -663,11 +712,7 @@ export function Renovation() {
                   >
                     <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
                       <img
-                        src={
-                          component.kind === 'camera'
-                            ? cameraDeviceImage
-                            : sensorDeviceImage
-                        }
+                        src={deviceImage(component.kind)}
                         alt=""
                         className="h-[56px] w-[40px] object-contain"
                       />
@@ -765,11 +810,7 @@ export function Renovation() {
                   >
                     <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
                       <img
-                        src={
-                          component.kind === 'camera'
-                            ? cameraDeviceImage
-                            : sensorDeviceImage
-                        }
+                        src={deviceImage(component.kind)}
                         alt=""
                         className="h-[56px] w-[40px] object-contain"
                       />
@@ -856,7 +897,7 @@ export function Renovation() {
                 <button
                   type="button"
                   // Instructions de démontage selon le type :
-                  // portes et fenêtres, ou caméra.
+                  // portes et fenêtres, VoicePad ou caméra.
                   onClick={() => {
                     setDismantlingKind(component.kind)
                     setScreen('dismantling')
@@ -865,11 +906,7 @@ export function Renovation() {
                 >
                   <span className="flex h-[56px] w-[40px] shrink-0 items-center justify-center text-ink">
                     <img
-                      src={
-                        component.kind === 'camera'
-                          ? cameraDeviceImage
-                          : sensorDeviceImage
-                      }
+                      src={deviceImage(component.kind)}
                       alt=""
                       className="h-[56px] w-[40px] object-contain"
                     />
