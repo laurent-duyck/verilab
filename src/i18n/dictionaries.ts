@@ -201,6 +201,10 @@ const fr = {
     bullet3: "Si possible, utilisez les mêmes trous de perçage lors de la réinstallation du composant. Si cela échoue, percez de nouveaux trous aussi près que possible de l'emplacement d'origine.",
     bullet4: "Si de l'adhésif est utilisé au lieu de vis, veuillez contacter le service client.",
     continueLabel: 'CONTINUER',
+    endDateTitle: 'Entrez la date de fin',
+    endDateIntro: 'Définissez la date de fin de rénovation prévue. En temps voulu, un rappel vous sera envoyé pour réinstaller et réactiver la surveillance sur tout appareil qui a été désactivé. Vous pourrez ajuster cette date.',
+    chooseDate: 'Choisissez une date',
+    next: 'SUIVANT',
   },
   more: {
     tiles: {
@@ -667,6 +671,10 @@ const nl: Dictionary = {
     bullet3: 'Gebruik indien mogelijk dezelfde boorgaten bij het opnieuw installeren van het component. Als dat niet lukt, boor dan nieuwe gaten zo dicht mogelijk bij de oorspronkelijke plaats.',
     bullet4: 'Als er lijm wordt gebruikt in plaats van schroeven, neem dan contact op met de klantendienst.',
     continueLabel: 'DOORGAAN',
+    endDateTitle: 'Voer de einddatum in',
+    endDateIntro: 'Stel de geplande einddatum van de renovatie in. Te zijner tijd ontvangt u een herinnering om de bewaking opnieuw te installeren en te activeren op elk apparaat dat werd uitgeschakeld. U kunt deze datum aanpassen.',
+    chooseDate: 'Kies een datum',
+    next: 'VOLGENDE',
   },
   more: {
     tiles: {
