@@ -49,7 +49,11 @@ import { DoorIcon } from '../components/icons/Shields'
  * (segment rouge d'environ 71 %), titre « Désactivation terminée avec
  * succès », texte sur les alarmes, encadré « Attention » avec son
  * nouveau texte (bruit lors de la désactivation) et bouton rouge
- * « SUIVANT » en bas.
+ * « SUIVANT » en bas. SUIVANT ouvre la modale « N'oubliez pas »
+ * par-dessus l'étape 5 assombrie : même illustration qu'à l'étape 1,
+ * texte de rappel, case à cocher « Terminez la désactivation des
+ * composants » et pied « J'AI COMPRIS » désactivé tant que la case
+ * n'est pas cochée.
  *
  * La page est plein écran, hors AppShell : les captures ne montrent pas
  * la barre de navigation du bas. FERMER retourne à l'onglet Support,
@@ -60,8 +64,9 @@ import { DoorIcon } from '../components/icons/Shields'
  * saisi) mènent à l'étape 5 : l'écran de saisie du code de
  * vérification n'existe pas encore dans Verilab, faute de capture, et
  * aucun code ni mot de passe attendu n'est vérifié dans la démo.
- * « SUIVANT » (étape 5) est inerte, faute de capture de l'étape
- * suivante. Aucun composant n'est réellement désactivé. La date et la sélection restent en
+ * « SUIVANT » (étape 5) ouvre la modale « N'oubliez pas » ; son
+ * « J'AI COMPRIS », activé une fois la case cochée, est inerte, faute
+ * de capture de l'écran suivant. Aucun composant n'est réellement désactivé. La date et la sélection restent en
  * état local du guide, sans effet sur le store ni sur l'alarme ; le
  * mot de passe tapé reste en état local éphémère de sa modale,
  * jamais stocké ni envoyé, effacé à la fermeture.
@@ -85,6 +90,8 @@ export function Renovation() {
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [modal, setModal] = useState<'none' | 'identification' | 'password'>('none')
+  const [reminderOpen, setReminderOpen] = useState(false)
+  const [reminderChecked, setReminderChecked] = useState(false)
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
 
   // Composants de démonstration de Verilab, tels quels : capteurs
@@ -336,6 +343,7 @@ export function Renovation() {
       ) : (
         <button
           type="button"
+          onClick={() => setReminderOpen(true)}
           className="mx-[16px] mt-[16px] mb-[16px] flex h-[56px] shrink-0 items-center justify-center rounded-[4px] bg-vivid text-[16px] font-medium tracking-[0.06em] text-white active:opacity-80"
         >
           {r.next}
@@ -361,6 +369,14 @@ export function Renovation() {
             setModal('none')
             setStep(5)
           }}
+        />
+      )}
+
+      {reminderOpen && (
+        <ReminderModal
+          checked={reminderChecked}
+          onToggle={() => setReminderChecked((prev) => !prev)}
+          onClose={() => setReminderOpen(false)}
         />
       )}
 
@@ -687,6 +703,85 @@ function PasswordModal({
             {r.continueLabel}
           </button>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Modale « N'oubliez pas », ouverte par SUIVANT (étape 5), d'après la
+ * capture de Laurent, en mode clair : panneau centré par-dessus
+ * l'étape 5 assombrie, même illustration qu'à l'étape 1 (fond
+ * d'origine sombre, affiché comme un panneau sombre dans la modale
+ * claire), texte de rappel, case à cocher « Terminez la
+ * désactivation des composants » et pied « J'AI COMPRIS ». La case se
+ * coche/décoche au clic sur la case ou le libellé, état coché en
+ * fond rouge avec coche blanche, comme à l'étape 4. J'AI COMPRIS est
+ * désactivé, gris, tant que la case n'est pas cochée ; activé en
+ * rouge dès qu'elle est cochée, mais inerte au clic, faute de
+ * capture de l'écran suivant. Un clic sur le fond assombri ferme la
+ * modale et revient à l'étape 5, de façon cohérente avec les modales
+ * précédentes ; l'état de la case est conservé pendant la session du
+ * guide. Aucun composant n'est réellement désactivé.
+ */
+function ReminderModal({
+  checked,
+  onToggle,
+  onClose,
+}: {
+  checked: boolean
+  onToggle: () => void
+  onClose: () => void
+}) {
+  const { t } = useI18n()
+  const r = t.renovation
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-[16px]"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={r.reminderTitle}
+        className="max-h-full w-full max-w-[560px] overflow-y-auto rounded-[16px] bg-card text-ink shadow-card"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <p className="border-b border-line px-[24px] py-[20px] text-center text-[17px] font-medium">
+          {r.reminderTitle}
+        </p>
+
+        <img src={renovationImage} alt="" className="w-full object-contain" />
+
+        <p className="px-[24px] pt-[24px] text-[16px] leading-[24px]">{r.reminderText}</p>
+
+        <button
+          type="button"
+          aria-pressed={checked}
+          onClick={onToggle}
+          className="flex w-full items-center gap-[14px] px-[24px] pt-[20px] pb-[28px] text-left active:opacity-70"
+        >
+          <span
+            className={`flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[3px] border ${
+              checked ? 'border-vivid bg-vivid text-white' : 'border-muted bg-card'
+            }`}
+          >
+            {checked && <Check size={18} strokeWidth={2.4} />}
+          </span>
+          <span className="text-[16px] leading-[22px]">{r.reminderCheckbox}</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={!checked}
+          aria-disabled={!checked}
+          className={`w-full border-t border-line py-[20px] text-center text-[16px] font-medium tracking-[0.06em] ${
+            checked ? 'text-vivid active:opacity-70' : 'text-muted'
+          }`}
+        >
+          {r.understood}
+        </button>
       </div>
     </div>
   )
