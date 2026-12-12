@@ -39,13 +39,19 @@ export function RenovationActive() {
   }
 
   // Composants de démonstration de Verilab, mêmes noms et types
-  // que dans le guide : capteurs d'ouverture du store et caméras.
+  // que dans le guide : capteurs d'ouverture du store, VoicePad
+  // démo et caméras.
   const components = [
     ...sensors.map((sensor) => ({
       id: `sensor-${sensor.id}`,
       name: sensorNames[sensor.id] ?? t.doorsWindows.sensors[sensor.id],
       type: r.sensorType,
     })),
+    {
+      id: 'voicepad-entrance',
+      name: r.voicePadName,
+      type: r.voicePadType,
+    },
     ...CAMERAS.map((id) => ({
       id: `camera-${id}`,
       name: t.cameras.names[id],
