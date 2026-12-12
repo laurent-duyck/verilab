@@ -12,6 +12,7 @@ import { DoorsWindows } from './pages/DoorsWindows'
 import { Climate } from './pages/Climate'
 import { Support } from './pages/Support'
 import { Renovation } from './pages/Renovation'
+import { PartialActivation } from './pages/PartialActivation'
 import { RenovationActive } from './pages/RenovationActive'
 import { VideoGuides } from './pages/VideoGuides'
 import { More } from './pages/More'
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
   { path: '/sos-timer', element: <SosTimer /> },
   { path: '/plus/utilisateurs/ajouter', element: <AddUser /> },
   { path: '/support/renovation', element: <Renovation /> },
+  { path: '/support/activation-partielle', element: <PartialActivation /> },
   {
     element: <AppShell />,
     children: [

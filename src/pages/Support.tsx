@@ -30,7 +30,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
     id: 'alarm',
     cards: [
       { id: 'users', icon: <Bell {...ICON} />, to: '/plus/utilisateurs' },
-      { id: 'partial', icon: <ShieldHalf size={24} /> },
+      { id: 'partial', icon: <ShieldHalf size={24} />, to: '/support/activation-partielle' },
     ],
   },
   {
@@ -43,7 +43,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
 ]
 
 /**
- * Écran Support : rangées de cartes défilant horizontalement. « Rénover », « Utilisateurs » et « Guides vidéo » ouvrent un écran ;
+ * Écran Support : rangées de cartes défilant horizontalement. « Rénover », « Utilisateurs », « Activation partielle » et « Guides vidéo » ouvrent un écran ;
  * les autres sont inertes.
  * Contrairement à l'original, les textes ne sont jamais tronqués : les cartes d'une rangée s'agrandissent ensemble.
  */

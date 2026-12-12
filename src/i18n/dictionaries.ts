@@ -204,6 +204,15 @@ const fr = {
       videos: ['Guides vidéo', "Optimisez l'utilisation de votre système grâce à nos vidéos."],
     } satisfies Record<string, [string, string]>,
   },
+  partialActivation: {
+    title: "Paramètres d'activation partielle",
+    sectionTitle: "Sélectionnez les composants actifs pendant l'activation partielle",
+    intro:
+      "Sélectionnez les dispositifs qui doivent déclencher l'alarme lorsqu'ils détectent une infraction quand vous êtes à l'intérieur. Nous vous suggérons d'activer les détecteurs de chocs qui protègent vos portes et fenêtres extérieures. Désactivez tous les autres dispositifs.",
+    freeMove:
+      "Lorsque vous sélectionnez l'activation partielle, vous pouvez vous déplacer librement à l'intérieur sans déclencher l'alarme.",
+    save: 'SAUVEGARDER',
+  },
   renovation: {
     title: 'Renovation',
     subtitle: 'Move Renovation',
@@ -793,6 +802,15 @@ const nl: Dictionary = {
       chat: ['Live chat', 'Chat met een van onze consulenten.'],
       videos: ['Videogidsen', 'Haal het beste uit uw systeem met onze video’s.'],
     },
+  },
+  partialActivation: {
+    title: 'Instellingen gedeeltelijke inschakeling',
+    sectionTitle: 'Selecteer de componenten die actief zijn tijdens de gedeeltelijke inschakeling',
+    intro:
+      'Selecteer de toestellen die het alarm moeten activeren wanneer ze een inbraak detecteren terwijl u binnen bent. We raden aan de schokdetectoren te activeren die uw buitendeuren en -ramen beschermen. Schakel alle andere toestellen uit.',
+    freeMove:
+      'Wanneer u de gedeeltelijke inschakeling selecteert, kunt u vrij binnen rondlopen zonder het alarm te activeren.',
+    save: 'OPSLAAN',
   },
   renovation: {
     title: 'Renovatie',
