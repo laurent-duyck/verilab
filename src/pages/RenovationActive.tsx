@@ -40,7 +40,7 @@ export function RenovationActive() {
 
   // Composants de démonstration de Verilab, mêmes noms et types
   // que dans le guide : capteurs d'ouverture du store, VoicePad
-  // démo et caméras.
+  // démo, caméras, détecteur de fumée et serrure connectée démo.
   const components = [
     ...sensors.map((sensor) => ({
       id: `sensor-${sensor.id}`,
@@ -57,6 +57,16 @@ export function RenovationActive() {
       name: t.cameras.names[id],
       type: r.cameraType,
     })),
+    {
+      id: 'smoke-garage',
+      name: r.smokeName,
+      type: r.smokeType,
+    },
+    {
+      id: 'lock-front-door',
+      name: r.lockName,
+      type: r.lockType,
+    },
   ]
   const disabledComponents = components.filter((component) =>
     renovation.componentIds.includes(component.id),

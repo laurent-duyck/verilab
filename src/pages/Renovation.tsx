@@ -22,15 +22,14 @@ import voicePadDismantlingVideoImage from '../assets/support-renovation-voicepad
 import voicePadInstallImage from '../assets/support-renovation-voicepad-install.svg'
 // Illustrations d'appareils recadrées des captures de Laurent, détourées
 // pour le mode clair : détecteur de chocs pour les capteurs d'ouverture
-// portes et fenêtres, VoicePad pour le clavier, caméra pour les caméras. Les illustrations
-// détecteur de fumée et serrure connectée sont dans les assets
-// (support-renovation-device-smoke.svg / -device-lock.svg), prêtes à
-// l'emploi, mais pas encore affichées : aucun composant démo de ces
-// types n'existe dans Verilab pour le moment.
+// portes et fenêtres, VoicePad pour le clavier, caméra pour les caméras,
+// détecteur de fumée et serrure connectée pour ces composants démo.
 import sensorDeviceImage from '../assets/support-renovation-device-sensor.svg'
 import cameraDeviceImage from '../assets/support-renovation-device-camera.svg'
 import centralUnitDeviceImage from '../assets/support-renovation-device-central.svg'
 import voicePadDeviceImage from '../assets/support-renovation-device-voicepad.svg'
+import smokeDeviceImage from '../assets/support-renovation-device-smoke.svg'
+import lockDeviceImage from '../assets/support-renovation-device-lock.svg'
 import { useI18n } from '../i18n/I18nProvider'
 import { CAMERAS, CAMERA_SERIALS, type SensorId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
@@ -270,6 +269,9 @@ export function Renovation() {
   const [dismantlingKind, setDismantlingKind] = useState<
     'sensor' | 'camera' | 'voicepad'
   >('sensor')
+  // Détecteur de fumée et serrure connectée : instructions de
+  // démontage pas encore envoyées par Laurent, leur clic à
+  // l'étape 6 reste inerte en attendant leurs captures.
   const bullets = [r.bullet1, r.bullet2, r.bullet3, r.bullet4]
   const installSteps = [
     r.installStep1,
@@ -320,13 +322,20 @@ export function Renovation() {
 
   // Composants de démonstration de Verilab, tels quels : capteurs
   // d'ouverture du store (noms personnalisés éventuels compris),
-  // VoicePad démo et caméras, avec leurs numéros de série fictifs.
-  const deviceImage = (kind: 'sensor' | 'camera' | 'voicepad') =>
+  // VoicePad démo, caméras, détecteur de fumée et serrure
+  // connectée démo, avec leurs numéros de série fictifs.
+  const deviceImage = (
+    kind: 'sensor' | 'camera' | 'voicepad' | 'smoke' | 'lock',
+  ) =>
     kind === 'camera'
       ? cameraDeviceImage
       : kind === 'voicepad'
         ? voicePadDeviceImage
-        : sensorDeviceImage
+        : kind === 'smoke'
+          ? smokeDeviceImage
+          : kind === 'lock'
+            ? lockDeviceImage
+            : sensorDeviceImage
   const components = [
     ...sensors.map((sensor) => ({
       id: `sensor-${sensor.id}`,
@@ -354,6 +363,26 @@ export function Renovation() {
       type: r.cameraType,
       kind: 'camera' as const,
     })),
+    // Détecteur de fumée et serrure connectée démo : noms de
+    // pièces génériques et numéros de série fictifs, aucun
+    // composant démo de ces types n'existant encore dans le
+    // projet. Placés après les caméras ; l'Unité Centrale reste
+    // en fin de liste de l'étape 4, non désactivable. Laurent a
+    // demandé qu'ils puissent être désactivés eux aussi.
+    {
+      id: 'smoke-garage',
+      name: r.smokeName,
+      serial: '2SMK 5T8R',
+      type: r.smokeType,
+      kind: 'smoke' as const,
+    },
+    {
+      id: 'lock-front-door',
+      name: r.lockName,
+      serial: '2LCK 9D4F',
+      type: r.lockType,
+      kind: 'lock' as const,
+    },
   ]
 
   // Étape 6 : seuls les composants cochés à l'étape 4 dans Verilab.
@@ -492,7 +521,11 @@ export function Renovation() {
             ? r.connectionCamera
             : activateComponent?.kind === 'voicepad'
               ? r.connectionVoicePad
-              : r.connectionSensor
+              : activateComponent?.kind === 'smoke'
+                ? r.connectionSmoke
+                : activateComponent?.kind === 'lock'
+                  ? r.connectionLock
+                  : r.connectionSensor
           : screen === 'activateInstall'
             ? r.installTitle
             : screen === 'activateLocation'
@@ -500,7 +533,11 @@ export function Renovation() {
                 ? r.whereIsCamera
                 : activateComponent?.kind === 'voicepad'
                   ? r.whereIsVoicePad
-                  : r.whereIsSensor
+                  : activateComponent?.kind === 'smoke'
+                    ? r.whereIsSmoke
+                    : activateComponent?.kind === 'lock'
+                      ? r.whereIsLock
+                      : r.whereIsSensor
               : screen === 'activate'
                 ? r.selectTitle
                 : screen === 'manage' || step === 1
@@ -574,7 +611,11 @@ export function Renovation() {
                   ? r.reinstalledCamera
                   : activateComponent?.kind === 'voicepad'
                     ? r.reinstalledVoicePad
-                    : r.reinstalledSensor}
+                    : activateComponent?.kind === 'smoke'
+                      ? r.reinstalledSmoke
+                      : activateComponent?.kind === 'lock'
+                        ? r.reinstalledLock
+                        : r.reinstalledSensor}
               </span>
             </p>
             <p className="flex items-center gap-[12px] border-t border-line px-[16px] py-[18px] text-[16px] leading-[22px]">
@@ -603,17 +644,33 @@ export function Renovation() {
         </div>
       ) : screen === 'activateInstall' ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <img
-            src={
-              activateComponent?.kind === 'camera'
-                ? cameraInstallImage
-                : activateComponent?.kind === 'voicepad'
-                  ? voicePadInstallImage
-                  : installVideoImage
-            }
-            alt=""
-            className="w-full shrink-0 object-contain"
-          />
+          {activateComponent?.kind === 'smoke' ||
+          activateComponent?.kind === 'lock' ? (
+            // Remontage détecteur de fumée / serrure connectée :
+            // instructions pas encore envoyées par Laurent.
+            // Variante minimale honnête : illustration de
+            // l'appareil et texte d'aide générique, sans étapes
+            // inventées ni instructions d'un autre appareil.
+            <div className="flex justify-center px-[24px] pt-[36px]">
+              <img
+                src={deviceImage(activateComponent.kind)}
+                alt=""
+                className="h-[160px] w-[160px] object-contain"
+              />
+            </div>
+          ) : (
+            <img
+              src={
+                activateComponent?.kind === 'camera'
+                  ? cameraInstallImage
+                  : activateComponent?.kind === 'voicepad'
+                    ? voicePadInstallImage
+                    : installVideoImage
+              }
+              alt=""
+              className="w-full shrink-0 object-contain"
+            />
+          )}
 
               {activateComponent?.kind === 'camera' ? (
             <div className="flex gap-[16px] border-b border-line px-[24px] py-[18px]">
@@ -632,6 +689,8 @@ export function Renovation() {
               </div>
             </div>
           ) : activateComponent?.kind === 'voicepad' ? null : (
+            // Texte d'aide générique, aussi pour le détecteur de
+            // fumée et la serrure en attendant leurs instructions.
             <p className="mt-[20px] px-[24px] text-[17px] leading-[26px]">
               {r.installHelpText}
             </p>
@@ -642,7 +701,10 @@ export function Renovation() {
               ? cameraInstallSteps
               : activateComponent?.kind === 'voicepad'
                 ? voicePadInstallSteps
-                : installSteps
+                : activateComponent?.kind === 'smoke' ||
+                    activateComponent?.kind === 'lock'
+                  ? []
+                  : installSteps
             ).map((installStep, index) => (
               <li
                 key={installStep}
@@ -897,10 +959,22 @@ export function Renovation() {
                 <button
                   type="button"
                   // Instructions de démontage selon le type :
-                  // portes et fenêtres, VoicePad ou caméra.
+                  // portes et fenêtres, VoicePad ou caméra. Pour
+                  // le détecteur de fumée et la serrure connectée,
+                  // instructions pas encore envoyées par Laurent :
+                  // clic inerte en attendant leurs captures.
+                  disabled={
+                    component.kind === 'smoke' || component.kind === 'lock'
+                  }
                   onClick={() => {
-                    setDismantlingKind(component.kind)
-                    setScreen('dismantling')
+                    if (
+                      component.kind === 'sensor' ||
+                      component.kind === 'camera' ||
+                      component.kind === 'voicepad'
+                    ) {
+                      setDismantlingKind(component.kind)
+                      setScreen('dismantling')
+                    }
                   }}
                   className="flex w-full items-center gap-[16px] px-[24px] py-[18px] text-left active:opacity-70"
                 >
