@@ -5,6 +5,7 @@ import { CAMERAS, type CameraId } from '../store/seed'
 import { useDemo } from '../store/demoStore'
 import { useI18n } from '../i18n/I18nProvider'
 import { PageTitle } from '../components/PageTitle'
+import { shortDateLabel } from '../lib/time'
 // Image découpée telle quelle dans la capture de l'app d'origine (boutons Play et photo inclus).
 import cameraCard from '../assets/camera-card.webp'
 // Images plein écran fournies pour les caméras « salon », « cuisine » et « jardin ». Salon : photo envoyée par
@@ -13,6 +14,9 @@ import cameraCard from '../assets/camera-card.webp'
 import livingImage from '../assets/camera-living-salon.svg'
 import kitchenImage from '../assets/camera-kitchen.jpg'
 import gardenImage from '../assets/camera-garden.jpg'
+// Quatrième caméra, Arlo, miniature jardin avec vision extérieure recadrée de la capture de Laurent
+// (icône d'agrandissement incluse dans l'image), embarquée en SVG data URI comme les autres illustrations.
+import gardenExteriorImage from '../assets/camera-garden-exterior.svg'
 
 /** Image plein écran de chaque caméra ; une caméra sans image n'ouvre pas d'écran (images à venir). */
 const CAMERA_IMAGES: Partial<Record<CameraId, string>> = { living: livingImage, kitchen: kitchenImage, garden: gardenImage }
@@ -33,6 +37,7 @@ export function Cameras() {
         {CAMERAS.map((id) => (
           <CameraCard key={id} id={id} />
         ))}
+        <ExteriorCameraThumbnail />
       </div>
       <div className="fixed inset-x-0 bottom-[calc(59px+env(safe-area-inset-bottom)+10px)] z-10 mx-auto max-w-[600px] px-[7px]">
         <Link
@@ -44,6 +49,34 @@ export function Cameras() {
         </Link>
       </div>
     </div>
+  )
+}
+
+/**
+ * Quatrième caméra, Arlo : miniature jardin avec vision extérieure, nettement plus petite que les tuiles
+ * (environ demi-largeur, comme sur la capture de Laurent), après les tuiles et avant le bouton GALERIE.
+ * Inerte : rien ne se passe quand on appuie dessus. Badge daté en démo relative (il y a 6 jours à 23:16,
+ * même écart que sur sa capture), formaté en FR/NL par les mécanismes existants.
+ */
+function ExteriorCameraThumbnail() {
+  const { t } = useI18n()
+  const [now] = useState(Date.now)
+  const at = (() => {
+    const d = new Date(now)
+    d.setDate(d.getDate() - 6)
+    d.setHours(23, 16, 0, 0)
+    return d.getTime()
+  })()
+  return (
+    <section className="mx-[7px] mb-[7px] w-[calc(50%-10px)] overflow-hidden rounded-[7px] bg-card shadow-card">
+      <img src={gardenExteriorImage} alt={t.cameras.exteriorName} draggable={false} className="block aspect-[430/254] w-full object-cover" />
+      <div className="px-[10px] pt-[8px] pb-[10px]">
+        <h2 className="text-[16px] font-medium text-ink">{t.cameras.exteriorName}</h2>
+        <span className="mt-[5px] inline-flex h-[19px] items-center rounded-full bg-black px-[7px] text-[13px] tracking-[0.03em] text-white">
+          {shortDateLabel(at, now, t.time)}
+        </span>
+      </div>
+    </section>
   )
 }
 
