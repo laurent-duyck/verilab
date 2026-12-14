@@ -6,22 +6,15 @@ import { clock, minutesAgo } from '../lib/time'
 import livingImage from '../assets/camera-living-salon.svg'
 import kitchenImage from '../assets/camera-kitchen.jpg'
 import gardenImage from '../assets/camera-garden.jpg'
-// Vidéo du 27 oct. découpée telle quelle dans la capture de l'app d'origine (icône vidéo et heure incluses).
-import livingVideoImage from '../assets/gallery-living-video.jpg'
 
-/** `baked` : l'icône vidéo et l'heure sont déjà dans l'image, on ne les superpose pas. */
-type Media = { id: string; image: string; at: number; baked?: boolean }
+type Media = { id: string; image: string; at: number }
 
-/** Médias de la démo, datés à l'ouverture : trois photos il y a quelques minutes, une vidéo il y a 10 jours à 07:19. */
+/** Médias de la démo, datés à l'ouverture : trois photos il y a quelques minutes. */
 function createMedia(now: number): Media[] {
-  const older = new Date(now)
-  older.setDate(older.getDate() - 10)
-  older.setHours(7, 19, 0, 0)
   return [
     { id: 'living', image: livingImage, at: minutesAgo(4, now) },
     { id: 'garden', image: gardenImage, at: minutesAgo(5, now) },
     { id: 'kitchen', image: kitchenImage, at: minutesAgo(8, now) },
-    { id: 'living-video', image: livingVideoImage, at: older.getTime(), baked: true },
   ]
 }
 
@@ -72,9 +65,7 @@ function Thumbnail({ item }: { item: Media }) {
   return (
     <div className="relative overflow-hidden rounded-[8px] bg-black">
       <img src={item.image} alt="" draggable={false} className="block aspect-[832/571] w-full object-cover" />
-      {!item.baked && (
-        <span className="absolute top-[7px] right-[7px] rounded-[4px] bg-black px-[6px] py-[1px] text-[12px] text-white">{clock(item.at)}</span>
-      )}
+      <span className="absolute top-[7px] right-[7px] rounded-[4px] bg-black px-[6px] py-[1px] text-[12px] text-white">{clock(item.at)}</span>
     </div>
   )
 }
