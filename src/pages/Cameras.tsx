@@ -7,10 +7,10 @@ import { useI18n } from '../i18n/I18nProvider'
 import { PageTitle } from '../components/PageTitle'
 // Image découpée telle quelle dans la capture de l'app d'origine (boutons Play et photo inclus).
 import cameraCard from '../assets/camera-card.webp'
-// Images plein écran fournies pour les caméras « salon », « cuisine » et « jardin ». Salon : extraite de la capture
-// (sans les bandes noires), image infrarouge noir et blanc teintée artificiellement (gradient map) ; l'original est
-// camera-living.jpg.
-import livingImage from '../assets/camera-living-color.jpg'
+// Images plein écran fournies pour les caméras « salon », « cuisine » et « jardin ». Salon : photo envoyée par
+// Laurent le 2026-12-14, bandes noires recadrées, embarquée en SVG data URI (le connecteur GitHub ne pousse pas
+// de binaires) ; l'ancienne image teintée camera-living-color.jpg n'est plus utilisée.
+import livingImage from '../assets/camera-living-salon.svg'
 import kitchenImage from '../assets/camera-kitchen.jpg'
 import gardenImage from '../assets/camera-garden.jpg'
 

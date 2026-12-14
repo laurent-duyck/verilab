@@ -3,7 +3,7 @@ import { SubPageHeader } from '../components/SubPageHeader'
 import { useI18n } from '../i18n/I18nProvider'
 import type { TimeStrings } from '../i18n/dictionaries'
 import { clock, minutesAgo } from '../lib/time'
-import livingImage from '../assets/camera-living-color.jpg'
+import livingImage from '../assets/camera-living-salon.svg'
 import kitchenImage from '../assets/camera-kitchen.jpg'
 import gardenImage from '../assets/camera-garden.jpg'
 // Vidéo du 27 oct. découpée telle quelle dans la capture de l'app d'origine (icône vidéo et heure incluses).
