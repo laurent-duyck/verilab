@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Bell, MessageCircleMore, PaintbrushVertical, Smartphone } from 'lucide-react'
+import { Bell, Link2, MessageCircleMore, PaintbrushVertical, Smartphone } from 'lucide-react'
 import { useI18n } from '../i18n/I18nProvider'
 import type { Dictionary } from '../i18n/dictionaries'
 import { PageTitle } from '../components/PageTitle'
@@ -17,6 +17,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
     cards: [
       { id: 'batteries', icon: <BatteryCycleIcon /> },
       { id: 'renovate', icon: <PaintbrushVertical {...ICON} />, to: '/support/renovation' },
+      { id: 'arlo', icon: <Link2 {...ICON} /> },
     ],
   },
   {
