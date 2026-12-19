@@ -197,6 +197,7 @@ const fr = {
     cards: {
       batteries: ['Remplacer les piles', 'Remplacez les piles de votre appareil.'],
       renovate: ['Rénover', 'Désactiver et déplacer les composants pendant les travaux.'],
+      arlo: ['Lier le compte Arlo', "Reliez votre compte Arlo au système d'alarme Verisure."],
       account: ['Compte', 'Modifiez les informations de votre compte.'],
       passwords: ['Mots-codes', 'Mettre à jour les mots de code de vos contacts.'],
       users: ['Utilisateurs', 'Gérer les utilisateurs et leurs autorisations.'],
@@ -807,6 +808,7 @@ const nl: Dictionary = {
     cards: {
       batteries: ['Batterijen vervangen', 'Vervang de batterijen van uw toestel.'],
       renovate: ['Renoveren', 'Componenten uitschakelen en verplaatsen tijdens de werken.'],
+      arlo: ['Arlo-account koppelen', 'Koppel uw Arlo-account aan het Verisure-alarmsysteem.'],
       account: ['Account', 'Wijzig de gegevens van uw account.'],
       passwords: ['Codewoorden', 'Werk de codewoorden van uw contactpersonen bij.'],
       users: ['Gebruikers', 'Beheer de gebruikers en hun machtigingen.'],
