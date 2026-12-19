@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Bell, Link2, MessageCircleMore, PaintbrushVertical, Smartphone } from 'lucide-react'
+import { Bell, Dog, House, Link2, MessageCircleMore, PaintbrushVertical, Smartphone } from 'lucide-react'
 import { useI18n } from '../i18n/I18nProvider'
 import type { Dictionary } from '../i18n/dictionaries'
 import { PageTitle } from '../components/PageTitle'
@@ -25,6 +25,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
     cards: [
       { id: 'account', icon: <Smartphone {...ICON} /> },
       { id: 'passwords', icon: <MessageCircleMore {...ICON} /> },
+      { id: 'about', icon: <House {...ICON} /> },
     ],
   },
   {
@@ -32,6 +33,7 @@ const SECTIONS: { id: SectionId; cards: { id: CardId; icon: ReactNode; highlight
     cards: [
       { id: 'users', icon: <Bell {...ICON} />, to: '/plus/utilisateurs' },
       { id: 'partial', icon: <ShieldHalf size={24} />, to: '/support/activation-partielle' },
+      { id: 'pets', icon: <Dog {...ICON} /> },
     ],
   },
   {
